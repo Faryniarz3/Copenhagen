@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copenhagen Honeymoon — July 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#0e0e10;--bg2:#161618;--bg3:#1e1e22;--bg4:#26262c;--bg5:#2e2e36;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--text:#f0ede8;--text2:#a09d98;--text3:#5c5a57;--accent:#c9a96e;--accent2:#e8d5b0;--blue:#4a9eff;--emerald:#34d399;--amber:#fbbf24;--red:#f87171;--purple:#a78bfa;--teal:#2dd4bf;--green:#86efac;--font-d:'Playfair Display',Georgia,serif;--font-b:'DM Sans',system-ui,sans-serif;--r:10px;--rsm:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:13px;line-height:1.5;overflow:hidden}
+.app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:56px 1fr;height:100vh}
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--border);background:var(--bg2);z-index:200}
+.tb-title{font-family:var(--font-d);font-size:17px;color:var(--accent2)}.tb-title em{font-style:italic;color:var(--accent)}
+.tb-nav{display:flex;gap:3px}
+.nb{padding:5px 13px;border-radius:16px;border:1px solid transparent;background:transparent;color:var(--text2);font-family:var(--font-b);font-size:12px;cursor:pointer;transition:all .15s}
+.nb:hover{background:var(--bg4);color:var(--text)}.nb.active{background:var(--bg4);color:var(--accent);border-color:rgba(201,169,110,.3)}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:var(--bg4)}
+.sb-sec{padding:8px 0}.sb-lbl{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:4px 14px 5px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:6px 14px;cursor:pointer;transition:background .1s;border-left:2px solid transparent}
+.sb-item:hover{background:var(--bg3)}.sb-item.assigning{background:rgba(251,191,36,.05);border-left-color:var(--amber)}
+.sb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}.sb-name{font-size:12px;color:var(--text2)}.sb-item.assigning .sb-name{color:var(--amber)}
+.sb-name-block{flex:1;min-width:0}
+.sb-tags{display:flex;gap:4px;margin-top:2px;flex-wrap:wrap}
+.sb-ctag{font-size:9px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.04);color:var(--text3)}
+.sb-ntag{font-size:9px;padding:1px 5px;border-radius:4px;border:1px solid var(--border);color:var(--text3)}
+.sb-sec-hdr{display:flex;align-items:center;gap:5px;padding:6px 14px 5px;cursor:pointer;user-select:none;transition:background .12s}
+.sb-sec-hdr:hover{background:var(--bg3)}
+.sb-sec-icon{font-size:12px;line-height:1}
+.sb-sec-title{flex:1;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.sb-sec-ct{font-size:9px;color:var(--text3);background:var(--bg4);padding:1px 5px;border-radius:8px;min-width:14px;text-align:center}
+.sb-chevron{font-size:10px;color:var(--text3)}
+.sb-tag{font-size:9px;padding:1px 6px;border-radius:6px}.tag-c{background:rgba(52,211,153,.15);color:var(--emerald)}.tag-s{background:rgba(251,191,36,.1);color:var(--amber)}
+.sb-div{height:1px;background:var(--border);margin:4px 12px}
+.assign-hint{font-size:10px;color:var(--amber);padding:6px 14px 8px;display:none;line-height:1.4}.assign-hint.on{display:block}
+.main{position:relative;overflow:hidden}
+.panel{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .18s;overflow:hidden;display:flex;flex-direction:column}.panel.active{opacity:1;pointer-events:all}
+#map{flex:1;min-height:0}
+.map-legend{display:flex;gap:12px;padding:7px 16px;background:var(--bg2);border-top:1px solid var(--border);flex-wrap:wrap;flex-shrink:0}
+.ml{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2)}.ml-dot{width:8px;height:8px;border-radius:50%}
+.map-overlay{position:absolute;top:12px;right:12px;width:275px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);z-index:1000;display:none;box-shadow:0 8px 32px rgba(0,0,0,.6);overflow:hidden}.map-overlay.on{display:block}
+.mo-close{position:absolute;top:8px;right:10px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:15px;line-height:1}.mo-close:hover{color:var(--text)}
+.mo-type{font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:12px 14px 0;margin-bottom:2px}
+.mo-name{font-family:var(--font-d);font-size:16px;color:var(--accent2);padding:0 14px;margin-bottom:3px;line-height:1.3}
+.mo-sub{font-size:10px;color:var(--text2);padding:0 14px 8px;border-bottom:1px solid var(--border)}
+.mo-body{padding:10px 14px;max-height:290px;overflow-y:auto}.mo-body::-webkit-scrollbar{width:3px}.mo-body::-webkit-scrollbar-thumb{background:var(--bg5)}
+.mo-st{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:8px 0 4px}
+.mo-text{font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:6px}
+.mo-dish{background:var(--bg4);border-radius:var(--rsm);padding:8px 10px;margin-bottom:5px}
+.mo-dish-n{font-size:11px;font-weight:500;color:var(--accent2);margin-bottom:2px}.mo-dish-d{font-size:10px;color:var(--text2);line-height:1.4}
+.mo-conf{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);border-radius:var(--rsm);padding:7px 10px;margin-bottom:8px}
+.mo-conf-t{font-size:10px;font-weight:600;color:var(--emerald);margin-bottom:2px}.mo-conf-d{font-size:10px;color:var(--text2);line-height:1.4}
+.mo-btn{width:100%;padding:7px;background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.2);border-radius:var(--rsm);color:var(--accent);font-size:11px;font-weight:500;cursor:pointer;margin-top:8px;transition:all .15s}.mo-btn:hover{background:rgba(201,169,110,.18)}
+#restaurants-panel{flex-direction:row}
+.rest-list{width:295px;flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.rest-list::-webkit-scrollbar{width:3px}.rest-list::-webkit-scrollbar-thumb{background:var(--bg4)}
+.rest-filters{display:flex;gap:5px;padding:9px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap;flex-shrink:0}
+.fchip{font-size:10px;padding:3px 9px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.fchip.on{background:var(--bg4);color:var(--text)}.fchip[data-t=dining].on{color:var(--amber);border-color:var(--amber)}.fchip[data-t=casual].on{color:var(--green);border-color:var(--green)}.fchip[data-t=bar].on{color:var(--red);border-color:var(--red)}.fchip[data-t=confirmed].on{color:var(--emerald);border-color:var(--emerald)}
+.rc{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;border-left:2px solid transparent}
+.rc:hover{background:var(--bg3)}.rc.active{background:var(--bg4);border-left-color:var(--accent)}.rc.assigning{background:rgba(251,191,36,.04);border-left-color:var(--amber)}
+.rc-top{display:flex;align-items:center;gap:7px;margin-bottom:2px}.rc-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}.rc-name{font-size:12px;font-weight:500;color:var(--text);flex:1}.rc-badge{font-size:9px;padding:1px 6px;border-radius:6px}
+.rc-sub{font-size:10px;color:var(--text2)}.rc-dish{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rest-list-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 0;flex-shrink:0}
+.rest-list-count{font-size:10px;color:var(--text3)}
+.view-btns{display:flex;gap:3px}
+.view-btn{font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;line-height:1.5}
+.view-btn.on{background:var(--bg4);color:var(--accent);border-color:rgba(201,169,110,.3)}
+.fchip[data-h="Malmö"].on{color:#38bdf8;border-color:#38bdf8}
+.fchip[data-h="Waterfront"].on{color:#67e8f9;border-color:#67e8f9}
+.fchip[data-h="Østerbro"].on{color:#a78bfa;border-color:#a78bfa}
+#rest-list-inner.grid-mode{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;padding:8px;overflow-y:visible}
+.grid-mode .rc{border:1px solid var(--border);border-radius:var(--r);border-left:3px solid transparent;padding:9px 10px;border-bottom:1px solid var(--border)}
+.grid-mode .rc.active{border-left-color:var(--accent)}
+.grid-mode .rc.assigning{border-left-color:var(--amber)}
+.grid-mode .rc-dish{display:none}
+.grid-mode .rc-sub{font-size:9px;line-height:1.35;white-space:normal}
+.grid-mode .rc-name{font-size:11px}
+.rest-detail{flex:1;overflow-y:auto}.rest-detail::-webkit-scrollbar{width:4px}.rest-detail::-webkit-scrollbar-thumb{background:var(--bg4)}
+.rd-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text3);gap:6px}
+.rd-hero{padding:20px 20px 14px;border-bottom:1px solid var(--border)}
+.rd-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}.rd-chip{font-size:10px;padding:2px 9px;border-radius:10px;border:1px solid var(--border2);color:var(--text2)}
+.rd-name{font-family:var(--font-d);font-size:22px;color:var(--accent2);line-height:1.2;margin-bottom:4px}.rd-addr{font-size:11px;color:var(--text3);margin-bottom:8px}
+.rd-conf{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);border-radius:var(--r);padding:9px 12px}
+.rd-conf-t{font-size:10px;font-weight:600;color:var(--emerald);margin-bottom:2px}.rd-conf-d{font-size:11px;color:var(--text2);line-height:1.5}
+.rd-body{padding:14px 20px}.rd-sec{margin-bottom:16px}.rd-sec-t{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.rd-text{font-size:12px;color:var(--text2);line-height:1.6}
+.rd-dish{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px;margin-bottom:6px}.rd-dish-n{font-size:12px;font-weight:500;color:var(--accent2);margin-bottom:2px}.rd-dish-d{font-size:11px;color:var(--text2);line-height:1.5}
+.rd-assign-btn{width:100%;padding:9px;background:rgba(201,169,110,.1);border:1px solid rgba(201,169,110,.2);border-radius:var(--r);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;margin-top:2px}.rd-assign-btn:hover{background:rgba(201,169,110,.18)}.rd-assign-btn.cancelbtn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.25);color:var(--amber)}
+#planner-panel{overflow-y:auto;padding:18px 22px;display:block}
+.planner-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.planner-title{font-family:var(--font-d);font-size:19px;color:var(--accent2)}
+.planner-hint{font-size:11px;color:var(--text3);padding:6px 11px;background:var(--bg3);border-radius:var(--rsm);border:1px solid var(--border)}.planner-hint.assigning{color:var(--amber);background:rgba(251,191,36,.05);border-color:rgba(251,191,36,.2)}
+.day-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.day-hdr{display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px solid var(--border)}
+.day-pill{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:10px;color:#0e0e10}.day-lbl{font-size:12px;color:var(--text2);flex:1}.day-hotel{font-size:10px;color:var(--text3);padding:2px 8px;background:var(--bg4);border-radius:6px}
+.meals{display:grid;grid-template-columns:1fr 1fr 1fr}
+.meal-slot{padding:10px 12px;border-right:1px solid var(--border);cursor:pointer;transition:background .12s;min-height:68px}.meal-slot:last-child{border-right:none}.meal-slot:hover{background:var(--bg3)}.meal-slot.drop-ready{background:rgba(251,191,36,.04);outline:1px dashed rgba(251,191,36,.25)}
+.meal-lbl{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}.meal-empty{font-size:11px;color:var(--text3);font-style:italic}
+.meal-assigned{background:var(--bg4);border-radius:var(--rsm);padding:5px 8px;position:relative}.ma-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle;flex-shrink:0}.ma-name{font-size:11px;font-weight:500;color:var(--text)}.ma-cuisine{font-size:10px;color:var(--text2);margin-top:2px}.ma-time{font-size:10px;color:var(--accent);font-weight:500;margin-top:2px}.ma-remove{position:absolute;top:3px;right:4px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;line-height:1}.ma-remove:hover{color:var(--red)}
+.picker-filter{font-size:11px;padding:4px 10px;border-radius:12px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.picker-filter.on{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.picker-filter[data-t=dining].on{color:var(--amber);border-color:var(--amber)}
+.picker-filter[data-t=casual].on{color:var(--green);border-color:var(--green)}
+.picker-filter[data-t=bar].on{color:var(--red);border-color:var(--red)}
+.picker-filter[data-t=confirmed].on{color:var(--emerald);border-color:var(--emerald)}
+.picker-row{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--border)}
+.picker-row:last-child{border-bottom:none}
+.picker-row:hover{background:var(--bg3)}
+.picker-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.picker-name{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.picker-sub{font-size:11px;color:var(--text2)}
+.picker-time{font-size:11px;color:var(--accent);font-weight:500}
+#itinerary-panel{overflow:hidden;padding:0}
+.cal-strip{display:flex;gap:5px;padding:11px 14px;overflow-x:auto;flex-shrink:0;border-bottom:1px solid var(--border);background:var(--bg2);scrollbar-width:none}.cal-strip::-webkit-scrollbar{display:none}
+.cal-day{flex-shrink:0;width:72px;padding:8px 6px 7px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg3);cursor:pointer;text-align:center;transition:all .15s;user-select:none}.cal-day:hover{background:var(--bg4);border-color:var(--border2)}.cal-day.active{background:var(--bg4);border-color:rgba(201,169,110,.45)}
+.cal-weekday{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:2px}.cal-daynum{font-family:var(--font-d);font-size:21px;color:var(--text);line-height:1.1;margin-bottom:5px}.cal-day.active .cal-daynum{color:var(--accent)}
+.cal-evts{display:flex;flex-direction:column;gap:2px}.cal-evt{font-size:9px;padding:1px 4px;border-radius:3px;color:#0c0c0e;font-weight:700;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cal-hotel{font-size:8px;color:var(--text3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-content{flex:1;overflow-y:auto;padding:16px 18px}.cal-content::-webkit-scrollbar{width:3px}.cal-content::-webkit-scrollbar-thumb{background:var(--bg4)}
+.iday{margin-bottom:18px}.iday-hdr{display:flex;align-items:center;gap:9px;margin-bottom:8px}.iday-pill{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:10px;color:#0e0e10}.iday-title{font-size:13px;font-weight:500;color:var(--text2)}
+.ilegs{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ileg{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2);cursor:pointer;transition:background .12s;align-items:center}.ileg:last-child{border-bottom:none}.ileg:hover{background:var(--bg3)}.ileg.expanded{background:var(--bg3)}
+.il-icon{font-size:18px;flex-shrink:0;width:22px;text-align:center}.il-body{flex:1;min-width:0}.il-from{font-size:10px;color:var(--text3);margin-bottom:2px}.il-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:0}.il-desc{font-size:11px;color:var(--text2);line-height:1.55;margin-top:5px;margin-bottom:3px;display:none}
+.il-chips{display:none;gap:4px;flex-wrap:wrap;margin-top:6px}.il-chip{font-size:10px;padding:2px 7px;border-radius:7px;background:var(--bg4);color:var(--text2);border:1px solid var(--border)}.il-chip b{color:var(--accent2);font-weight:600}
+.il-note{font-size:10px;padding:5px 8px;border-radius:var(--rsm);background:rgba(74,158,255,.07);border:1px solid rgba(74,158,255,.15);color:#90c8ff;margin-top:5px;line-height:1.5;display:none}
+.il-warn{font-size:10px;padding:5px 8px;border-radius:var(--rsm);background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.15);color:#fde68a;margin-top:5px;line-height:1.5;display:none}
+.il-conf{display:inline-flex;align-items:center;gap:3px;font-size:9px;padding:2px 7px;border-radius:6px;background:rgba(52,211,153,.1);color:var(--emerald);margin-top:5px}
+.ileg.expanded .il-desc{display:block}.ileg.expanded .il-chips{display:flex}.ileg.expanded .il-note{display:block}.ileg.expanded .il-warn{display:block}
+.il-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;flex-shrink:0;min-width:90px;padding-left:10px}
+.il-time{font-family:var(--font-d);font-size:19px;color:var(--accent2);white-space:nowrap;letter-spacing:.01em;line-height:1}
+.il-chevron{font-size:10px;color:var(--text3);pointer-events:none;transition:transform .15s}.ileg.expanded .il-chevron{transform:rotate(180deg)}
+.il-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.il-link{font-size:10px;color:var(--accent2);text-decoration:none;opacity:.85}.il-link:hover{opacity:1;text-decoration:underline}
+#hotels-panel{overflow-y:auto;padding:18px 22px;display:block}
+.h-sec-t{font-family:var(--font-d);font-size:17px;color:var(--accent2);margin-bottom:10px}
+.hotels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:10px;margin-bottom:20px}
+.hcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.hcard-top{padding:13px 15px;border-bottom:1px solid var(--border)}.hbadges{display:flex;gap:4px;margin-bottom:6px}.hbadge{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
+.hcard-n{font-family:var(--font-d);font-size:15px;color:var(--accent2);margin-bottom:2px}.hcard-a{font-size:11px;color:var(--text3)}
+.hcard-body{padding:11px 15px}.hcard-dates{display:flex;align-items:center;gap:5px;margin-bottom:7px}.hdate{font-size:11px;font-weight:500;color:var(--text);padding:3px 8px;background:var(--bg4);border-radius:var(--rsm)}.harrow{font-size:11px;color:var(--text3)}
+.hmeta{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}.hm{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:6px 9px}.hm-l{font-size:9px;color:var(--text3);margin-bottom:1px}.hm-v{font-size:11px;font-weight:500;color:var(--text)}
+.hperks{display:flex;gap:4px;flex-wrap:wrap}.hperk{font-size:9px;padding:2px 7px;border-radius:6px;border:1px solid var(--border2);color:var(--text2)}
+.flights-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}.fdir{font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.froute{display:flex;align-items:center;gap:7px;margin-bottom:7px}.ftime{font-family:var(--font-d);font-size:19px;color:var(--text)}.fmid{flex:1;text-align:center}.fline{display:flex;align-items:center;gap:3px;margin-bottom:2px}.fdash{flex:1;height:1px;background:var(--border2)}.fdur{font-size:9px;color:var(--text3)}.fairp{font-size:10px;color:var(--text2)}
+.fmeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.fm{font-size:10px;padding:2px 7px;border-radius:6px;background:var(--bg4);border:1px solid var(--border);color:var(--text2)}.fm b{color:var(--accent2);font-weight:600}
+.fsched{display:inline-flex;align-items:center;gap:3px;font-size:9px;padding:2px 7px;border-radius:6px;background:rgba(251,191,36,.1);color:var(--amber);margin-top:4px}
+.leaflet-container{background:#1a1a1e!important}.leaflet-tile{filter:brightness(.72) saturate(.55)}
+.leaflet-popup-content-wrapper{background:var(--bg3)!important;border:1px solid var(--border2)!important;border-radius:10px!important;box-shadow:0 8px 24px rgba(0,0,0,.6)!important}
+.leaflet-popup-tip{background:var(--bg3)!important}.leaflet-popup-content{margin:0!important;color:var(--text);font-family:var(--font-b);width:195px!important}
+.lpu{padding:10px 12px}.lpu-type{font-size:9px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px}.lpu-name{font-size:12px;font-weight:500;color:var(--accent2);margin-bottom:2px}.lpu-detail{font-size:10px;color:var(--text2);line-height:1.5}.lpu-tag{display:inline-block;font-size:9px;padding:1px 7px;border-radius:6px;margin-top:4px;font-weight:500}
+.leaflet-control-attribution{background:rgba(14,14,16,.7)!important;color:var(--text3)!important;font-size:9px!important}.leaflet-control-attribution a{color:var(--text3)!important}
+#map-toggles{position:absolute;top:12px;left:12px;z-index:1000;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.5);min-width:110px}
+.mt-lbl{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.mt-btn{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:4px 7px;border-radius:var(--rsm);border:1px solid transparent;background:transparent;color:var(--text3);font-family:var(--font-b);font-size:10px;cursor:pointer;margin-bottom:2px;transition:all .15s}
+.mt-btn:last-child{margin-bottom:0}.mt-btn.on{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.mt-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div class="tb-title">Copenhagen Honeymoon &mdash; <em>July 2026</em> &nbsp;&middot;&nbsp; Andrew &amp; Danielle</div>
+  <div class="tb-nav">
+    <button class="nb active" onclick="showPanel('map',this)">Map</button>
+    <button class="nb" onclick="showPanel('restaurants',this)">Restaurants</button>
+    <button class="nb" onclick="showPanel('planner',this)">Meal Planner</button>
+    <button class="nb" onclick="showPanel('itinerary',this)">Itinerary</button>
+    <button class="nb" onclick="showPanel('hotels',this)">Hotels &amp; Flights</button>
+  </div>
+</div>
+<div class="sidebar">
+  <!-- Confirmed Dining — pinned, always visible -->
+  <div class="sb-sec"><div class="sb-lbl">Confirmed Dining</div>
+    <div class="sb-item" id="sb-koan" onclick="sidebarClick('koan')"><div class="sb-dot" style="background:#34d399"></div><div class="sb-name-block"><div class="sb-name">Restaurant Koan</div><div class="sb-tags"><span class="sb-ctag">Korean-Nordic</span><span class="sb-ntag">Waterfront</span></div></div><div class="sb-tag tag-c">Jul 15 6pm</div></div>
+    <div class="sb-item" id="sb-baest" onclick="sidebarClick('baest')"><div class="sb-dot" style="background:#34d399"></div><div class="sb-name-block"><div class="sb-name">BÆST</div><div class="sb-tags"><span class="sb-ctag">Organic Pizza</span><span class="sb-ntag">Nørrebro</span></div></div><div class="sb-tag tag-c">Jul 16 5:30pm</div></div>
+    <div class="sb-item" id="sb-fiskebar" onclick="sidebarClick('fiskebar')"><div class="sb-dot" style="background:#34d399"></div><div class="sb-name-block"><div class="sb-name">Kodbyens Fiskebar</div><div class="sb-tags"><span class="sb-ctag">Seafood</span><span class="sb-ntag">Vesterbro</span></div></div><div class="sb-tag tag-c">Jul 20 5:30pm</div></div>
+    <div class="sb-item" id="sb-bullen" onclick="sidebarClick('bullen')"><div class="sb-dot" style="background:#34d399"></div><div class="sb-name-block"><div class="sb-name">Bullen</div><div class="sb-tags"><span class="sb-ctag">Swedish Classic</span><span class="sb-ntag">Malmö</span></div></div><div class="sb-tag tag-c">Jul 18 5:30pm</div></div>
+  </div>
+  <div class="sb-div"></div>
+  <!-- Breakfast -->
+  <div class="sb-sec">
+    <div class="sb-sec-hdr" data-key="breakfast" onclick="toggleSbSection('breakfast')">
+      <span class="sb-sec-icon">☕</span><span class="sb-sec-title">Breakfast</span>
+      <span class="sb-sec-ct" id="sb-ct-breakfast"></span>
+      <span class="sb-chevron" id="sb-chev-breakfast">▸</span>
+    </div>
+    <div id="sb-body-breakfast" style="display:none"></div>
+  </div>
+  <!-- Lunch -->
+  <div class="sb-sec">
+    <div class="sb-sec-hdr" data-key="lunch" onclick="toggleSbSection('lunch')">
+      <span class="sb-sec-icon">☀️</span><span class="sb-sec-title">Lunch</span>
+      <span class="sb-sec-ct" id="sb-ct-lunch"></span>
+      <span class="sb-chevron" id="sb-chev-lunch">▸</span>
+    </div>
+    <div id="sb-body-lunch" style="display:none"></div>
+  </div>
+  <!-- Dinner — open by default -->
+  <div class="sb-sec">
+    <div class="sb-sec-hdr" data-key="dinner" onclick="toggleSbSection('dinner')">
+      <span class="sb-sec-icon">🍽</span><span class="sb-sec-title">Dinner</span>
+      <span class="sb-sec-ct" id="sb-ct-dinner"></span>
+      <span class="sb-chevron" id="sb-chev-dinner">▾</span>
+    </div>
+    <div id="sb-body-dinner"></div>
+  </div>
+  <!-- Drinks -->
+  <div class="sb-sec">
+    <div class="sb-sec-hdr" data-key="drinks" onclick="toggleSbSection('drinks')">
+      <span class="sb-sec-icon">🍷</span><span class="sb-sec-title">Drinks</span>
+      <span class="sb-sec-ct" id="sb-ct-drinks"></span>
+      <span class="sb-chevron" id="sb-chev-drinks">▸</span>
+    </div>
+    <div id="sb-body-drinks" style="display:none"></div>
+  </div>
+  <div class="assign-hint" id="assign-hint">Go to Meal Planner and click a slot to assign</div>
+</div>
+<div class="main">
+
+<div class="panel active" id="map-panel">
+  <div id="map"></div>
+  <div class="map-legend">
+    <div class="ml"><div class="ml-dot" style="background:#a78bfa"></div>Airport</div>
+    <div class="ml"><div class="ml-dot" style="background:#4a9eff"></div>Hotel (confirmed)</div>
+    <div class="ml"><div class="ml-dot" style="background:#2dd4bf"></div>Transit</div>
+    <div class="ml"><div class="ml-dot" style="background:#34d399"></div>Confirmed Dining</div>
+    <div class="ml"><div class="ml-dot" style="background:#fbbf24"></div>Restaurant</div>
+    <div class="ml"><div class="ml-dot" style="background:#86efac"></div>Casual</div>
+    <div class="ml"><div class="ml-dot" style="background:#f87171"></div>Bar/Wine</div>
+  </div>
+  <div id="map-toggles">
+    <div class="mt-lbl">Layers</div>
+    <button class="mt-btn on" data-layer="hotels" onclick="toggleLayer('hotels',this)"><span class="mt-dot" style="background:#4a9eff"></span>Hotels</button>
+    <button class="mt-btn on" data-layer="transit" onclick="toggleLayer('transit',this)"><span class="mt-dot" style="background:#2dd4bf"></span>Transit</button>
+    <button class="mt-btn on" data-layer="confirmed" onclick="toggleLayer('confirmed',this)"><span class="mt-dot" style="background:#34d399"></span>Confirmed</button>
+    <button class="mt-btn on" data-layer="dining" onclick="toggleLayer('dining',this)"><span class="mt-dot" style="background:#fbbf24"></span>Dining</button>
+    <button class="mt-btn on" data-layer="casual" onclick="toggleLayer('casual',this)"><span class="mt-dot" style="background:#86efac"></span>Casual</button>
+    <button class="mt-btn on" data-layer="bar" onclick="toggleLayer('bar',this)"><span class="mt-dot" style="background:#f87171"></span>Bar/Wine</button>
+  </div>
+  <div class="map-overlay" id="map-overlay">
+    <button class="mo-close" onclick="closeOverlay()">&#x2715;</button>
+    <div id="mo-inner"></div>
+  </div>
+</div>
+
+<div class="panel" id="restaurants-panel">
+  <div class="rest-list">
+    <div class="rest-filters">
+      <button class="fchip on" data-t="all" onclick="filterRest('all',this)">All</button>
+      <button class="fchip" data-t="confirmed" onclick="filterRest('confirmed',this)">Confirmed</button>
+      <button class="fchip" data-t="dining" onclick="filterRest('dining',this)">Dining</button>
+      <button class="fchip" data-t="casual" onclick="filterRest('casual',this)">Casual</button>
+      <button class="fchip" data-t="bar" onclick="filterRest('bar',this)">Bar/Wine</button>
+    </div>
+    <div class="rest-filters" style="padding-top:5px;border-top:none">
+      <button class="fchip on" data-m="all" onclick="filterMeal('all',this)">All Meals</button>
+      <button class="fchip" data-m="breakfast" onclick="filterMeal('breakfast',this)">&#x2615; Breakfast</button>
+      <button class="fchip" data-m="lunch" onclick="filterMeal('lunch',this)">&#x1F31E; Lunch</button>
+      <button class="fchip" data-m="dinner" onclick="filterMeal('dinner',this)">&#x1F37D; Dinner</button>
+      <button class="fchip" data-m="drinks" onclick="filterMeal('drinks',this)">&#x1F377; Drinks</button>
+    </div>
+    <div class="rest-filters" style="padding-top:5px;border-top:none">
+      <button class="fchip on" data-h="all" onclick="filterHood('all',this)">All Areas</button>
+      <button class="fchip" data-h="City Center" onclick="filterHood('City Center',this)">City Center</button>
+      <button class="fchip" data-h="Nørrebro" onclick="filterHood('Nørrebro',this)">Nørrebro</button>
+      <button class="fchip" data-h="Vesterbro" onclick="filterHood('Vesterbro',this)">Vesterbro</button>
+      <button class="fchip" data-h="Waterfront" onclick="filterHood('Waterfront',this)">Waterfront</button>
+      <button class="fchip" data-h="Østerbro" onclick="filterHood('Østerbro',this)">Østerbro</button>
+      <button class="fchip" data-h="Malmö" onclick="filterHood('Malmö',this)">🇸🇪 Malmö</button>
+    </div>
+    <div class="rest-list-hdr">
+      <span class="rest-list-count" id="rest-list-count">40 restaurants</span>
+      <div class="view-btns">
+        <button class="view-btn on" id="btn-list" onclick="setView('list')" title="List view">☰</button>
+        <button class="view-btn" id="btn-grid" onclick="setView('grid')" title="Grid view">⊞</button>
+      </div>
+    </div>
+    <div id="rest-list-inner" style="overflow-y:auto;flex:1"></div>
+  </div>
+  <div class="rest-detail" id="rest-detail">
+    <div class="rd-empty"><div style="font-size:26px;opacity:.2">&#x1F37D;</div><div>Select a restaurant</div></div>
+  </div>
+</div>
+
+<div class="panel" id="planner-panel">
+  <div class="planner-top">
+    <div class="planner-title">Meal Planner</div>
+    <div class="planner-hint" id="planner-hint">Select a restaurant from the sidebar or Restaurants tab, then click a meal slot to assign it</div>
+  </div>
+  <div id="days-container"></div>
+</div>
+
+<div class="panel" id="itinerary-panel">
+  <div class="cal-strip" id="cal-strip">
+    <div class="cal-day" id="cal-day-jul14" onclick="selectCalDay('jul14')">
+      <div class="cal-weekday">TUE</div><div class="cal-daynum">14</div>
+      <div class="cal-evts"><span class="cal-evt" style="background:#a78bfa">JFK Depart</span></div>
+    </div>
+    <div class="cal-day active" id="cal-day-jul15" onclick="selectCalDay('jul15')">
+      <div class="cal-weekday">WED</div><div class="cal-daynum">15</div>
+      <div class="cal-evts"><span class="cal-evt" style="background:#2dd4bf">Arrive CPH</span><span class="cal-evt" style="background:#34d399">Koan 6pm</span></div>
+      <div class="cal-hotel">Villa Cph</div>
+    </div>
+    <div class="cal-day" id="cal-day-jul16" onclick="selectCalDay('jul16')">
+      <div class="cal-weekday">THU</div><div class="cal-daynum">16</div>
+      <div class="cal-evts"><span class="cal-evt" style="background:#4a9eff">Explore CPH</span><span class="cal-evt" style="background:#34d399">BÆST 5:30</span></div>
+      <div class="cal-hotel">Villa Cph</div>
+    </div>
+    <div class="cal-day" id="cal-day-jul17" onclick="selectCalDay('jul17')">
+      <div class="cal-weekday">FRI</div><div class="cal-daynum">17</div>
+      <div class="cal-evts"><span class="cal-evt" style="background:#2dd4bf">Sip &amp; Sail</span><span class="cal-evt" style="background:#2dd4bf">→ Malmö</span></div>
+      <div class="cal-hotel">→ Clarion</div>
+    </div>
+    <div class="cal-day" id="cal-day-jul18" onclick="selectCalDay('jul18')">
+      <div class="cal-weekday">SAT</div><div class="cal-daynum">18</div>
+      <div class="cal-evts"><span class="cal-evt" style="background:#0e7490">Malmö Day</span><span class="cal-evt" style="background:#34d399">Bullen 5:30</span></div>
+      <div class="cal-hotel">Clarion Mlm</div>
+    </div>
+    <div class="cal-day" id="cal-day-jul19" onclick="selectCalDay('jul19')">
+      <div class="cal-weekday">SUN</div><div class="cal-daynum">19</div>
+      <div class="cal-evts"><span class="cal-evt" style="background:#2dd4bf">→ CPH</span><span class="cal-evt" style="background:#4a9eff">25hours CI</span></div>
+      <div class="cal-hotel">→ 25hours</div>
+    </div>
+    <div class="cal-day" id="cal-day-jul20" onclick="selectCalDay('jul20')">
+      <div class="cal-weekday">MON–TUE</div><div class="cal-daynum">20–21</div>
+      <div class="cal-evts"><span class="cal-evt" style="background:#34d399">Fiskebar 5:30</span><span class="cal-evt" style="background:#a78bfa">Depart 9am</span></div>
+      <div class="cal-hotel">25hours</div>
+    </div>
+  </div>
+  <div class="cal-content" id="cal-content">
+  <div class="iday" id="iday-jul14" style="display:none">
+    <div class="iday-hdr"><div class="iday-pill" style="background:#a78bfa">Tue Jul 14</div><div class="iday-title">Departure &mdash; New York</div></div>
+    <div class="ilegs">
+      <div class="ileg"><div class="il-icon">&#x2708;&#xFE0F;</div><div class="il-body"><div class="il-from">JFK Terminal 4</div><div class="il-title">DL218 &mdash; JFK &rarr; CPH &middot; Nonstop</div><div class="il-desc">Boeing 767-300 &middot; Seats 43F &amp; 43G &middot; Delta Main Classic</div><div class="il-chips"><div class="il-chip">Departs <b>4:50 PM</b></div><div class="il-chip">Arrives <b>6:45 AM</b> +1</div><div class="il-chip"><b>7h 55m</b></div><div class="il-chip">Conf: <b>JQPZXV</b></div></div><div class="il-conf">&#x2713; Confirmed</div></div></div>
+    </div>
+  </div>
+  <div class="iday" id="iday-jul15">
+    <div class="iday-hdr"><div class="iday-pill" style="background:#2dd4bf">Wed Jul 15</div><div class="iday-title">Arrival &middot; Villa Copenhagen Check-In &middot; Koan Dinner</div></div>
+    <div class="ilegs">
+      <div class="ileg"><div class="il-icon">&#x1F6EC;</div><div class="il-body"><div class="il-from">Landing</div><div class="il-title">Arrive CPH Terminal 2</div><div class="il-chips"><div class="il-chip">Arrives <b>6:45 AM</b></div><div class="il-chip">Clear by <b>~7:30 AM</b></div></div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F697;</div><div class="il-body"><div class="il-from">CPH Airport &rarr; Villa Copenhagen</div><div class="il-title">Uber (recommended with luggage)</div><div class="il-chips"><div class="il-chip"><b>~25&ndash;30 min</b></div><div class="il-chip"><b>~14 km</b></div><div class="il-chip"><b>~DKK 280&ndash;340</b></div></div><div class="il-note">Alt: Metro M2 to Vesterbro area + short walk</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F3E8;</div><div class="il-body"><div class="il-from">Tietgensgade 39, Vesterbro</div><div class="il-title">Villa Copenhagen &mdash; Check-In</div><div class="il-desc">Standard King &middot; Early check-in from 1pm (paid DKK 300) &middot; Heated outdoor rooftop pool &middot; Fitness center &middot; Note: &ldquo;Celebrating a very delayed honeymoon (9/23/23)&rdquo;</div><div class="il-chips"><div class="il-chip">Check-in <b>from 1pm Jul 15</b></div><div class="il-chip">Check-out <b>Fri Jul 17</b></div><div class="il-chip"><b>DKK 7,350</b> total</div></div><div class="il-conf">&#x2713; Conf: DK035S0416455</div><div class="il-warn">Cancel free before <b>4pm Jul 14</b> (day prior to arrival)</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F697;</div><div class="il-body"><div class="il-from">Villa Copenhagen &rarr; Restaurant Koan</div><div class="il-title">Uber to Langeliniekaj 5</div><div class="il-chips"><div class="il-chip"><b>~12 min</b></div><div class="il-chip"><b>~4.5 km</b></div><div class="il-chip"><b>~DKK 100&ndash;130</b></div></div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Langeliniekaj 5 &middot; 6:00 PM</div><div class="il-title">Restaurant Koan &mdash; Tasting Menu</div><div class="il-desc">Korean-Nordic &middot; ~15 courses &middot; ~4 hrs &middot; &ldquo;Celebrating delayed honeymoon (9/23/23)&rdquo;</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip">Deposit <b>DKK 5,040</b> paid</div><div class="il-chip">Cancel <b>48h before</b></div></div><div class="il-conf">&#x2713; Reservation confirmed</div><div class="il-links"><a class="il-link" href="https://koan.dk" target="_blank">🌐 koan.dk</a><a class="il-link" href="https://koan.dk/menu" target="_blank">📋 Menu</a></div></div></div>
+    </div>
+  </div>
+  <div class="iday" id="iday-jul16" style="display:none">
+    <div class="iday-hdr"><div class="iday-pill" style="background:#4a9eff">Thu Jul 16</div><div class="iday-title">Copenhagen Exploration &middot; BÆST Dinner</div></div>
+    <div class="ilegs">
+      <div class="ileg"><div class="il-icon">&#x1F6B2;</div><div class="il-body"><div class="il-from">From Villa Copenhagen &middot; Vesterbro</div><div class="il-title">Exploring Copenhagen</div><div class="il-chips"><div class="il-chip">&rarr; Nyhavn: <b>20 min bike</b></div><div class="il-chip">&rarr; La Banchina: <b>25 min bike</b> (sunny day lunch)</div><div class="il-chip">&rarr; Norrebro: <b>20 min bike</b> for dinner</div></div><div class="il-note">Suggested: La Banchina for lunch (swim + natural wine on the dock), then bike to Norrebro for dinner</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F6B2;</div><div class="il-body"><div class="il-from">Villa Copenhagen &rarr; BAEST</div><div class="il-title">Bike or Uber to Norrebro</div><div class="il-chips"><div class="il-chip">Bike <b>~20 min</b></div><div class="il-chip">Uber <b>~8 min &middot; ~DKK 90&ndash;120</b></div></div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Guldbergsgade 29, Norrebro &middot; 5:30 PM</div><div class="il-title">BAEST &mdash; Dinner</div><div class="il-desc">Organic wood-fired pizza &middot; House mozzarella made fresh daily &middot; Charcuterie &middot; Natural wine</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div></div><div class="il-conf">&#x2713; Reservation confirmed</div><div class="il-links"><a class="il-link" href="https://baest.dk" target="_blank">🌐 baest.dk</a><a class="il-link" href="https://baest.dk/menu" target="_blank">📋 Menu</a></div><div class="il-note">After dinner: nightcap at Bar Moro or Pompette &mdash; both a short walk in Norrebro</div></div></div>
+    </div>
+  </div>
+  <div class="iday" id="iday-jul17" style="display:none">
+    <div class="iday-hdr"><div class="iday-pill" style="background:#2dd4bf">Fri Jul 17</div><div class="iday-title">Check-Out Villa Copenhagen &middot; Sip &amp; Sail &middot; Evening to Malm&ouml;</div></div>
+    <div class="ilegs">
+      <div class="ileg"><div class="il-icon">&#x1F3E8;</div><div class="il-body"><div class="il-from">Villa Copenhagen</div><div class="il-title">Check-Out &amp; Store Luggage</div><div class="il-chips"><div class="il-chip">By <b>12:00 PM</b></div></div><div class="il-note">Store bags at Copenhagen Central Station (locker kiosks at main hall, DKK 50&ndash;70/bag) &mdash; frees up the afternoon</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x26F5;</div><div class="il-body"><div class="il-from">Canal departure point &middot; 3:00 PM</div><div class="il-title">Copenhagen: Sip &amp; Sail Canal Cruise</div><div class="il-desc">Guided canal cruise through Christianshavn &amp; the city waterways &middot; Drinks included &middot; ~1&ndash;1.5 hrs</div><div class="il-chips"><div class="il-chip">Departs <b>3:00 PM</b></div><div class="il-chip">GetYourGuide booking</div></div><div class="il-conf">&#x2713; Reserved &mdash; card charged automatically</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F6B6;</div><div class="il-body"><div class="il-from">After Sip &amp; Sail &rarr; Copenhagen Central Station</div><div class="il-title">Head to Copenhagen Central Station</div><div class="il-chips"><div class="il-chip">Walk <b>~25 min &middot; ~2 km</b></div><div class="il-chip">Uber <b>~8 min &middot; ~DKK 80&ndash;100</b></div></div><div class="il-note">Pick up stored luggage from lockers &middot; ~3.5 hrs free after the cruise &mdash; grab a bite in Vesterbro or explore on foot before the train</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F686;</div><div class="il-body"><div class="il-from">Copenhagen Central &rarr; Malm&ouml; Central &middot; ~8:00 PM</div><div class="il-title">&Oslash;resundst&aring;g &mdash; Across the Bridge</div><div class="il-chips"><div class="il-chip"><b>~35 min</b></div><div class="il-chip"><b>~28 km</b></div><div class="il-chip"><b>~DKK 100&ndash;150 pp</b></div><div class="il-chip">Every <b>20 min</b></div></div><div class="il-warn">&#x26A0; Book: <a href="https://www.omio.com/trains/copenhagen/malmo" target="_blank" style="color:#fde68a">Omio</a> &middot; <a href="https://www.oresundstag.se" target="_blank" style="color:#fde68a">&Oslash;resundst&aring;g</a> &middot; <a href="https://www.dsb.dk/en/" target="_blank" style="color:#fde68a">DSB</a> &middot; Passports required</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F3E8;</div><div class="il-body"><div class="il-from">Malm&ouml; &middot; Dag Hammarskj&ouml;lds torg 2</div><div class="il-title">Clarion Hotel Malm&ouml; Live &mdash; Check-In</div><div class="il-chips"><div class="il-chip">Check-in <b>Jul 17 (~9pm)</b></div><div class="il-chip">Check-out <b>Jul 19</b></div><div class="il-chip"><b>~10 min walk from station</b></div></div><div class="il-conf">&#x2713; Confirmed</div></div></div>
+    </div>
+  </div>
+  <div class="iday" id="iday-jul18" style="display:none">
+    <div class="iday-hdr"><div class="iday-pill" style="background:#0e7490">Sat Jul 18</div><div class="iday-title">Malm&ouml; Day &middot; Marvin Lunch &middot; Bullen Dinner</div></div>
+    <div class="ilegs">
+      <div class="ileg"><div class="il-icon">&#x1F6B6;</div><div class="il-body"><div class="il-from">Clarion Hotel Malm&ouml; Live</div><div class="il-title">Explore Malm&ouml;</div><div class="il-desc">Stortorget (main square) &middot; Malm&ouml;hus Castle &middot; Lilla Torg &middot; Western Harbour &amp; the Turning Torso</div><div class="il-chips"><div class="il-chip">All walkable from hotel</div><div class="il-chip">~10&ndash;20 min on foot</div></div><div class="il-note">Compact city &mdash; most major sights within a 2 km radius of the hotel</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Storgatan 41B, Malm&ouml; &middot; Lunch</div><div class="il-title">Marvin &mdash; Lunch</div><div class="il-desc">Relaxed neighbourhood lunch spot &middot; Seasonal menu, fresh ingredients, popular with locals</div><div class="il-chips"><div class="il-chip">Sat open <b>11:30am &ndash; 9:30pm</b></div><div class="il-chip">Book online by <b>8am Sat</b></div><div class="il-chip">Or call <b>076-301 25 49</b></div></div><div class="il-warn">&#x26A0; Online bookings close at 8am Saturdays &mdash; call if booking same-day</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F6B6;</div><div class="il-body"><div class="il-from">Storgatan 41B &rarr; Storgatan 35</div><div class="il-title">Walk to Bullen &mdash; 2 min</div><div class="il-chips"><div class="il-chip"><b>~100 m</b></div><div class="il-chip">Same street</div></div><div class="il-note">Marvin and Bullen are literally 2 doors apart on Storgatan</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Storgatan 35, Malm&ouml; &middot; 5:30 PM</div><div class="il-title">Bullen &mdash; Dinner</div><div class="il-desc">Malm&ouml; institution &middot; Classic Swedish a la carte &middot; Entrecote with b&eacute;arnaise &middot; Toast Skagen with bleak roe &middot; Cozy, unpretentious</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div><div class="il-chip">Kitchen until <b>10:30pm</b></div></div><div class="il-conf">&#x2713; Dinner reservation confirmed</div><div class="il-links"><a class="il-link" href="https://restaurangbullen.se" target="_blank">🌐 restaurangbullen.se</a><a class="il-link" href="https://restaurangbullen.se/meny" target="_blank">📋 Menu</a></div><div class="il-note">Toast Skagen to start &rarr; entrecote or pepper steak &rarr; cr&egrave;me br&ucirc;l&eacute;e to finish</div></div></div>
+    </div>
+  </div>
+  <div class="iday" id="iday-jul19" style="display:none">
+    <div class="iday-hdr"><div class="iday-pill" style="background:#2dd4bf">Sun Jul 19</div><div class="iday-title">Return to Copenhagen &middot; 25hours Check-In</div></div>
+    <div class="ilegs">
+      <div class="ileg"><div class="il-icon">&#x1F686;</div><div class="il-body"><div class="il-from">Malm&ouml; Central &rarr; Copenhagen Central</div><div class="il-title">&Oslash;resundst&aring;g &mdash; Return</div><div class="il-chips"><div class="il-chip"><b>~35 min</b></div><div class="il-chip"><b>~SEK 120&ndash;160 pp</b></div></div><div class="il-warn">Sweden-side tickets valid for booked departure only &mdash; buy return separately</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F3E8;</div><div class="il-body"><div class="il-from">Pilestr&aelig;de 65</div><div class="il-title">25hours Hotel Indre By &mdash; Check-In</div><div class="il-chips"><div class="il-chip">After <b>3pm</b></div><div class="il-chip">Check-out <b>Tue Jul 21 12pm</b></div><div class="il-chip"><b>DKK 5,800</b></div></div><div class="il-conf">&#x2713; Conf: 616195396</div><div class="il-warn">Cancel free before <b>6pm Jul 18</b> &middot; DKK 300 hotel credit</div></div></div>
+    </div>
+  </div>
+  <div class="iday" id="iday-jul20" style="display:none">
+    <div class="iday-hdr"><div class="iday-pill" style="background:#4a9eff">Mon&ndash;Tue Jul 20&ndash;21</div><div class="iday-title">Fiskebar Dinner &middot; Final Day &middot; Departure</div></div>
+    <div class="ilegs">
+      <div class="ileg"><div class="il-icon">&#x1F697;</div><div class="il-body"><div class="il-from">25hours Hotel &rarr; Flaesketorvet 100, Vesterbro</div><div class="il-title">Uber or Bike to Kodbyens Fiskebar</div><div class="il-chips"><div class="il-chip">Uber <b>~10 min &middot; ~DKK 100&ndash;130</b></div><div class="il-chip">Bike <b>~20 min</b></div></div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Flaesketorvet 100, Vesterbro &middot; 5:30 PM &middot; Mon Jul 20</div><div class="il-title">Kodbyens Fiskebar &mdash; Dinner</div><div class="il-desc">Michelin Bib Gourmand &middot; Smoked fish &amp; chips &middot; 6-kind oyster selection &middot; Industrial-chic terrace in the Meatpacking District &middot; Perfect last dinner in Copenhagen</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div><div class="il-chip">Cancel <b>4hrs before</b></div></div><div class="il-conf">&#x2713; Reservation confirmed &mdash; Mon Jul 20</div><div class="il-links"><a class="il-link" href="https://fiskebar.dk" target="_blank">🌐 fiskebar.dk</a><a class="il-link" href="https://fiskebar.dk/menu" target="_blank">📋 Menu</a></div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F687;</div><div class="il-body"><div class="il-from">25hours &rarr; CPH Airport</div><div class="il-title">Metro M2 from N&oslash;rreport (~3 min walk)</div><div class="il-chips"><div class="il-chip"><b>~24 min</b></div><div class="il-chip"><b>DKK 36</b></div><div class="il-chip">Every <b>4&ndash;6 min</b></div></div><div class="il-note">Depart by 6:30am &middot; Alt: Uber <b>~25 min &middot; ~DKK 280&ndash;340</b></div></div></div>
+      <div class="ileg"><div class="il-icon">&#x2708;&#xFE0F;</div><div class="il-body"><div class="il-from">CPH Terminal 2 &rarr; JFK Terminal 4</div><div class="il-title">DL219 &mdash; Nonstop</div><div class="il-desc">Boeing 767-300 &middot; Seats 30A &amp; 30B &middot; Delta Comfort</div><div class="il-chips"><div class="il-chip">Departs <b>9:00 AM</b></div><div class="il-chip">Arrives <b>11:40 AM</b></div><div class="il-chip"><b>8h 40m</b></div><div class="il-chip">Conf: <b>GWZ67B</b></div></div><div class="il-conf">&#x2713; Confirmed</div></div></div>
+    </div>
+  </div>
+  </div><!-- /cal-content -->
+</div>
+
+<div class="panel" id="hotels-panel">
+  <div class="h-sec-t">Hotels</div>
+  <div class="hotels-grid">
+    <div class="hcard">
+      <div class="hcard-top"><div class="hbadges"><div class="hbadge" style="background:rgba(52,211,153,.15);color:#34d399">&#x2713; Confirmed</div><div class="hbadge" style="background:rgba(251,191,36,.1);color:#fbbf24">Flexible</div></div><div class="hcard-n">Villa Copenhagen</div><div class="hcard-a">Tietgensgade 39, Vesterbro &middot; Conf: DK035S0416455</div></div>
+      <div class="hcard-body"><div class="hcard-dates"><div class="hdate">Wed Jul 15</div><div class="harrow">&rarr;</div><div class="hdate">Fri Jul 17</div></div><div class="hmeta"><div class="hm"><div class="hm-l">Room</div><div class="hm-v">Standard King</div></div><div class="hm"><div class="hm-l">Nights</div><div class="hm-v">2</div></div><div class="hm"><div class="hm-l">Total</div><div class="hm-v">DKK 7,350 (~$1,154)</div></div><div class="hm"><div class="hm-l">Cancel free</div><div class="hm-v" style="color:#fbbf24">4pm Jul 14</div></div></div><div class="hperks"><div class="hperk">Early CI from 1pm (paid)</div><div class="hperk">Heated outdoor pool</div><div class="hperk">Fitness center</div><div class="hperk">Free WiFi</div><div class="hperk">Honeymoon note on file</div></div></div>
+    </div>
+    <div class="hcard">
+      <div class="hcard-top"><div class="hbadges"><div class="hbadge" style="background:rgba(52,211,153,.15);color:#34d399">&#x2713; Confirmed</div></div><div class="hcard-n">Clarion Hotel Malm&ouml; Live</div><div class="hcard-a">Dag Hammarskj&ouml;lds torg 2, Malm&ouml;</div></div>
+      <div class="hcard-body"><div class="hcard-dates"><div class="hdate">Fri Jul 17</div><div class="harrow">&rarr;</div><div class="hdate">Sun Jul 19</div></div><div class="hmeta"><div class="hm"><div class="hm-l">Nights</div><div class="hm-v">2</div></div><div class="hm"><div class="hm-l">From station</div><div class="hm-v">~10 min walk</div></div></div></div>
+    </div>
+    <div class="hcard">
+      <div class="hcard-top"><div class="hbadges"><div class="hbadge" style="background:rgba(52,211,153,.15);color:#34d399">&#x2713; Confirmed</div><div class="hbadge" style="background:rgba(251,191,36,.1);color:#fbbf24">Flexible</div></div><div class="hcard-n">25hours Hotel Indre By</div><div class="hcard-a">Pilestr&aelig;de 65 &middot; Conf: 616195396</div></div>
+      <div class="hcard-body"><div class="hcard-dates"><div class="hdate">Sun Jul 19</div><div class="harrow">&rarr;</div><div class="hdate">Tue Jul 21</div></div><div class="hmeta"><div class="hm"><div class="hm-l">Room</div><div class="hm-v">Large</div></div><div class="hm"><div class="hm-l">Nights</div><div class="hm-v">2</div></div><div class="hm"><div class="hm-l">Total</div><div class="hm-v">DKK 5,800</div></div><div class="hm"><div class="hm-l">Cancel free</div><div class="hm-v" style="color:#fbbf24">6pm Jul 18</div></div></div><div class="hperks"><div class="hperk">DKK 300 credit</div><div class="hperk">Honeymoon note on file</div></div></div>
+    </div>
+  </div>
+  <div class="h-sec-t">Flights</div>
+  <div class="flights-grid">
+    <div class="fcard"><div class="fdir">Outbound &middot; Tue Jul 14</div><div class="froute"><div><div class="ftime">4:50 PM</div><div class="fairp">JFK &middot; T4</div></div><div class="fmid"><div class="fline"><div class="fdash"></div><span>&#x2708;</span><div class="fdash"></div></div><div class="fdur">DL218 &middot; 7h 55m &middot; Nonstop</div></div><div style="text-align:right"><div class="ftime">6:45 AM</div><div class="fairp">CPH &middot; T2 +1</div></div></div><div class="fmeta"><div class="fm">Conf: <b>JQPZXV</b></div><div class="fm">Seats <b>43F &amp; 43G</b></div><div class="fm">767-300</div></div><div class="fsched">&#x26A0; Schedule change applied</div></div>
+    <div class="fcard"><div class="fdir">Return &middot; Tue Jul 21</div><div class="froute"><div><div class="ftime">9:00 AM</div><div class="fairp">CPH &middot; T2</div></div><div class="fmid"><div class="fline"><div class="fdash"></div><span>&#x2708;</span><div class="fdash"></div></div><div class="fdur">DL219 &middot; 8h 40m &middot; Nonstop</div></div><div style="text-align:right"><div class="ftime">11:40 AM</div><div class="fairp">JFK &middot; T4</div></div></div><div class="fmeta"><div class="fm">Conf: <b>GWZ67B</b></div><div class="fm">Seats <b>30A &amp; 30B</b></div><div class="fm">Delta Comfort</div></div></div>
+  </div>
+</div>
+
+</div></div>
+
+<!-- MEAL PICKER MODAL -->
+<div id="picker-backdrop" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.5)" onclick="closePicker()"></div>
+<div id="meal-picker" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:360px;max-height:70vh;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);z-index:600;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.7);flex-direction:column">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0">
+    <div id="picker-title" style="font-family:var(--font-d);font-size:16px;color:var(--accent2)">Assign a Restaurant</div>
+    <button onclick="closePicker()" style="background:var(--bg4);border:none;color:var(--text2);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1">&#x2715;</button>
+  </div>
+  <div style="display:flex;gap:5px;padding:10px 12px;border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0" id="picker-filters">
+    <button class="picker-filter on" data-t="all" onclick="pickerFilter('all',this)">All</button>
+    <button class="picker-filter" data-t="confirmed" onclick="pickerFilter('confirmed',this)">Confirmed</button>
+    <button class="picker-filter" data-t="dining" onclick="pickerFilter('dining',this)">Dining</button>
+    <button class="picker-filter" data-t="casual" onclick="pickerFilter('casual',this)">Casual</button>
+    <button class="picker-filter" data-t="bar" onclick="pickerFilter('bar',this)">Bar/Wine</button>
+  </div>
+  <div id="picker-list" style="overflow-y:auto;padding:8px 0;flex:1"></div>
+</div>
+
+<script>
+const RESTAURANTS=[
+  {id:'koan',name:'Restaurant Koan',type:'confirmed',meals:['dinner'],cuisine:'Korean-Nordic',loc:'Langeliniekaj 5',price:'4-star',lat:55.6956,lng:12.5999,vibe:"Chef Kristian Baumann's 2-Michelin-star restaurant. Korean heritage meets Nordic ingredients on the Copenhagen waterfront. One of the best restaurants in Denmark.",featured:[{name:'Tasting Menu (~15 courses)',desc:'Seasonal Korean-Nordic progression — aged beef with doenjang, halibut with fermented vegetables, Nordic berry desserts. Wine or sake/wine hybrid pairing.'}],mustorder:'Full tasting menu only. Wine pairing highly recommended.',notes:'Allow 3.5-4 hrs. Dress smart. Sunset over the harbour is stunning.',reserv:'Wed Jul 15 · 6:00 PM · Table for 2',conf:'Deposit DKK 5,040 paid · Cancel 48h before'},
+  {id:'bobe',name:'Bobe',type:'dining',meals:['lunch','dinner'],cuisine:'Modern Danish',loc:'Gråbrødretorv 11',price:'3-star',lat:55.6797,lng:12.576,vibe:"Bo Bech's intimate bistro in a 1731 heritage building. Romantic, playful. Michelin Bib Gourmand. Wine bar in the basement.",featured:[{name:'Avocado with caviar & almond oil',desc:'Thinly sliced avocado, lightly salted caviar, almond oil. Seemingly simple, completely unforgettable.'},{name:'Cheesecake with smoked maple syrup',desc:'Michelin inspectors specifically call it out. Rich, smoky, perfect finish.'}],mustorder:'Start with the avocado. Try the 4-course Taste of Bobe set.',notes:'Lunch also available. Wine bar downstairs open late. Book ahead.'},
+  {id:'schonnemann',name:'Schønnemann',type:'dining',meals:['lunch'],cuisine:'Traditional Smørrebrød',loc:'Hauser Pl. 16',price:'3-star',lat:55.6828,lng:12.5761,vibe:'Copenhagen institution since 1877. Lunch only. Dark wood paneling, lifelong waiters. The definitive smørrebrød experience.',featured:[{name:'Stjerneskud (Shooting Star)',desc:'Fried and steamed plaice, cold shrimps, fish roe and mayonnaise on rye bread. The classic.'},{name:'Greenland Shrimps',desc:'Sweet, fresh, piled high. One of the best bites on the menu.'}],mustorder:'One herring, one shrimp, the Stjerneskud. Let the waiter guide 140+ aquavit pairings.',notes:'Lunch only. Reserve 4-6 weeks out. Fills fast in July.'},
+  {id:'levi',name:'Restaurant Levi',type:'dining',meals:['dinner'],cuisine:'Italian-Japanese Fusion',loc:'Ny Østergade 24',price:'3-star',lat:55.6818,lng:12.5823,vibe:'Michelin Selection. Stylish room near Rosenborg Castle. Italian ingredients remixed into Japanese dishes. 8 sommeliers on staff.',featured:[{name:'Wagyu Arancini',desc:'Japanese wagyu inside Italian risotto balls. The most consistently praised dish.'},{name:'Salsiccia Gyoza',desc:'Italian sausage inside Japanese wrappers — the fusion concept in one bite.'},{name:'Spaghettoni with yuzu miso',desc:'Pasta with bright Japanese citrus-fermented finish. Addictive.'}],mustorder:'Wagyu arancini + as many pastas as possible. 7-course omakase is best value.',notes:'Excellent cocktail list. Book the omakase for dinner.'},
+  {id:'cleo',name:'Cleo',type:'dining',meals:['dinner'],cuisine:'Eclectic Global',loc:'Rantzausgade 58B',price:'2-star',lat:55.6878,lng:12.5464,vibe:"Nørrebro gem. Edgier, more globally-minded. Raw concrete, great outdoor seating. 7-10 course sharing menus.",featured:[{name:'Pizza bread with achiote butter',desc:'Thick focaccia with neon orange Mexican achiote butter. Do not skip.'},{name:'Korean-style oysters',desc:'Fresh oysters with Korean-inflected dressing. Recurring crowd favourite.'}],mustorder:'7 or 8-course set menu. Pizza bread is non-negotiable.',notes:'Sit outside in July. Natural wine list is excellent.'},
+  {id:'rufino',name:'Rufino Osteria',type:'dining',meals:['dinner'],cuisine:'Roman Italian',loc:'Strandgade 14',price:'2-star',lat:55.6734,lng:12.5891,vibe:'Cozy candlelit basement in Christianshavn. Authentic Roman-influenced Italian — daily fresh pasta, artisan Italian wines.',featured:[{name:'Lamb tortellini',desc:'Handmade tortellini with braised lamb — the most praised pasta on the menu.'},{name:'Tiramisú al Gianduia',desc:'Gianduja (hazelnut-chocolate) tiramisu. Multiple reviewers say best they have had.'}],mustorder:'7-course tasting menu. Ask to sit at the kitchen bar.',notes:'Pairs well with a canal walk in Christianshavn after dinner.'},
+  {id:'pluto',name:'Pluto',type:'dining',meals:['lunch','dinner'],cuisine:'Modern European',loc:'Borgergade 16',price:'3-star',lat:55.6835,lng:12.5855,vibe:'NYC-industrial room — concrete, tiles, open kitchen. Michelin Bib Gourmand. No cuisine dogma: seafood, produce, global techniques.',featured:[{name:'Croquettes with pork belly & bone marrow',desc:'Rich, crispy, deeply savoury. Most talked-about snack on the menu.'},{name:'Gillardeau oysters',desc:'The best oysters in Copenhagen.'},{name:'Duroc ribs',desc:'Slow-cooked, consistently excellent.'}],mustorder:'10-course sharing menu for the full experience.',notes:'A la carte also available. Bar stools at the open kitchen are great.'},
+  {id:'mangia',name:'Mangia',type:'dining',meals:['dinner'],cuisine:'Classic Italian',loc:'Bagerstræde 9',price:'2-star',lat:55.6732,lng:12.5545,vibe:'Rustic trattoria. Three Italian chefs from different regions. Everything made from scratch.',featured:[{name:'Tortellini with ricotta & spinach',desc:"The dish that earned Mangia its reputation. Multiple reviewers say it's the best pasta they've had."},{name:'Tiramisu',desc:'House-made, classic, consistently excellent.'}],mustorder:'Tortellini. Order more pasta than you think — portions skew small.',notes:'Order generously or go for the tasting format.'},
+  {id:'labanchina',name:'La Banchina',type:'dining',meals:['lunch','dinner'],cuisine:'Seafood / Natural Wine',loc:'Refshalevej 141',price:'2-star',lat:55.6893,lng:12.611,vibe:'16-seat waterfront restaurant on Refshaleøen. Organic, biodynamic. No meat. In summer: swim in the harbor, eat, drink, repeat.',featured:[{name:'Deep-fried cod burger',desc:'Delicately fried cod in a golden bun. Simple and perfect.'},{name:'Grilled oysters',desc:'Super fresh, grilled lightly. Best on the dock with orange wine.'}],mustorder:'Whatever the daily fish is — menu changes every day.',notes:'Go on a sunny July afternoon. Bring swimwear. On-site sauna. No reservations in summer.'},
+  {id:'baest',name:'BÆST',type:'confirmed',meals:['dinner'],cuisine:'Organic Italian Pizza',loc:'Guldbergsgade 29',price:'2-star',lat:55.6923,lng:12.5561,vibe:"Nørrebro institution. Organic wood-fired pizzeria. In-house micro-dairy makes mozzarella daily. Own farm supplies vegetables.",featured:[{name:'Pizza with nduja & smoked mozzarella',desc:'House-smoked mozz, spicy Calabrian nduja, leopard-spotted crust from 450C wood fire.'},{name:'House stracciatella',desc:'Made fresh that morning from their own dairy farm. Incomparable.'}],mustorder:'Let staff pick the pizza. Add charcuterie board and house mozzarella.',notes:'Next door: Mirabelle bakery for breakfast.',reserv:'Thu Jul 16 · 5:30 PM · Table for 2',conf:'Conf via restaurant · 29 Guldbergsgade, 2200 CPH'},
+  {id:'gasoline',name:'Gasoline Grill',type:'casual',meals:['lunch'],cuisine:'Smash Burgers',loc:'Landgreven 10',price:'1-star',lat:55.6832,lng:12.5848,vibe:"Copenhagen's most famous burger spot. Simple, focused menu. Lines form daily but move fast.",featured:[{name:'Classic Cheeseburger',desc:'Smash-style double patty, American cheese, pickles, sauce.'}],mustorder:'Classic Cheeseburger + fries with vinegar.',notes:'Best for quick lunch. Go early or off-peak.'},
+  {id:'popl',name:'POPL Burger',type:'casual',meals:['lunch','dinner'],cuisine:'Elevated Burgers',loc:'Strandgade 108',price:'2-star',lat:55.6776,lng:12.5978,vibe:'From the Noma team. More refined than Gasoline — cocktails, atmosphere, table service.',featured:[{name:'Classic Cheeseburger',desc:'Buttery, cheesy, soft and crunchy simultaneously. Meat cooked from one side.'}],mustorder:'Classic Cheeseburger. Edelweiss souffle dessert is surprisingly good.',notes:'Dinner booking available.'},
+  {id:'broens',name:'Broens Street Food',type:'casual',meals:['lunch','dinner'],cuisine:'Street Food Market',loc:'Strandgade 95',price:'1-star',lat:55.6779,lng:12.5971,vibe:'Covered outdoor market on a canal bridge in Christianshavn. Multiple vendors, social atmosphere, great summer vibe.',featured:[{name:'Poke bowls',desc:'Most popular stall — fresh, generous.'},{name:'Canal-side drinks',desc:'Grab a beer or wine and sit by the water.'}],mustorder:'Walk all stalls first. Go with drinks regardless.',notes:'Best in the evening when light hits the water.'},
+  {id:'slurp',name:'Slurp Ramen',type:'casual',meals:['lunch','dinner'],cuisine:'Japanese Ramen',loc:'Nansensgade 90',price:'1-star',lat:55.6851,lng:12.5678,vibe:'Best ramen in Copenhagen. Small, unpretentious, focused. Each bowl comes with a tea pairing recommendation.',featured:[{name:'Miso Butter N\'duja',desc:'Buttery, slightly spicy from Calabrian nduja, complex and warming.'},{name:'Shio Ramen',desc:'Lighter chicken and mackerel broth. Clean, deep flavour.'}],mustorder:"Miso Butter N'duja. Add extra chili crunch for more heat.",notes:'Tea pairings make the meal feel special.'},
+  {id:'poulette',name:'Poulette',type:'casual',meals:['lunch','dinner'],cuisine:'Rotisserie Chicken',loc:'Mølegade 1',price:'1-star',lat:55.6905,lng:12.5553,vibe:'Cult chicken sandwich. Smoked paprika, spicy, crunchy. Eat at Pompette next door with natural wine.',featured:[{name:'Chicken Sandwich',desc:'Fried chicken with smoked paprika and spice. Simple, cult-favourite.'}],mustorder:'Chicken sandwich + Pompette natural wine next door.',notes:'Takeaway only. One small bench outside.'},
+  {id:'fabro',name:'Fabro Pasta',type:'casual',meals:['lunch','dinner'],cuisine:'Traditional Italian Pasta',loc:'Borgergade 134',price:'1-star',lat:55.6866,lng:12.5878,vibe:'Tiny beloved pasta spot. No frills. Write name on chalkboard outside. Worth the wait for pasta at ~99 DKK.',featured:[{name:'Carbonara',desc:'Classic, properly made — egg and guanciale without cream. 99 DKK.'},{name:'Pomodoro Misti',desc:'Simple tomato pasta, deeply flavoured.'}],mustorder:'Carbonara + tiramisu.',notes:'No reservations. Queue 45-60 min in summer. Go at opening (3pm weekdays). Closed Mon/Sun.'},
+  {id:'lillepetra',name:'Lille Petra',type:'casual',meals:['breakfast','lunch'],cuisine:'Cafe / Brunch',loc:'Kronprinsessegade 4',price:'1-star',lat:55.6829,lng:12.5811,vibe:'Cozy cafe inside the &Tradition design store. Hidden courtyard, excellent coffee, beautiful pastries.',featured:[{name:'Honey butter with pistachios',desc:'Thick toast with house honey butter and pistachios. Simple and addictive.'}],mustorder:'Honey butter toast + flat white. Browse the design store.',notes:'Closed Sunday. Breakfast/brunch hours only (until 4:30pm).'},
+  {id:'pompette',name:'Pompette',type:'bar',meals:['drinks'],cuisine:'Natural Wine Bar',loc:'Mølegade 3',price:'2-star',lat:55.6906,lng:12.5557,vibe:'The best natural wine bar in Norrebro. Warm, relaxed, neighbourhood feel. Custom house wine.',featured:[{name:'Custom house natural wine',desc:'A Pompette-exclusive bottling — always interesting.'},{name:'Orange wine selection',desc:'One of the strongest orange wine lists in the city.'}],mustorder:'Let the staff pick for you.',notes:'Great pre-dinner spot. Next to Poulette — the obvious combo.'},
+  {id:'barsomm',name:"Bar Somm'",type:'bar',meals:['drinks'],cuisine:'Sommelier Wine Bar',loc:'Vendersgade 10',price:'2-star',lat:55.6841,lng:12.5682,vibe:'Small, intimate sommelier-led wine bar. Only 6-8 people capacity. Owner Mark is a legend.',featured:[{name:'Guided pours',desc:'Describe what you want and Mark chooses. Every recommendation lands.'}],mustorder:'Ask for a guided tasting — 3 glasses building light to complex.',notes:'Tiny — go early. Great pre-dinner spot.'},
+  {id:'melo',name:'Mélo Wine Bar',type:'bar',meals:['drinks'],cuisine:'Wine Bar',loc:'Peder Hvitfeldts Stræde 17',price:'2-star',lat:55.6821,lng:12.5735,vibe:'City center wine bar with 4.9 stars on Google. Cozy, hygge, lots of nooks. Strong by-the-glass selection.',featured:[{name:'By-the-glass selection',desc:'One of the best in Copenhagen. Ask Zakarias for a recommendation — he always picks right.'}],mustorder:'Ask for a pour recommendation based on dinner plans. Cheese board is worth it.',notes:'Perfect aperitivo before Bobe or Levi nearby.'},
+  {id:'barmoro',name:'Bar Moro',type:'bar',meals:['lunch','dinner','drinks'],cuisine:'All-Day Bar + Food',loc:'Blegdamsvej 36',price:'2-star',lat:55.6931,lng:12.5656,vibe:'Norrebro all-day spot that transforms into a candlelit evening restaurant. Creative, fresh food alongside great drinks.',featured:[{name:"Chef's choice menu",desc:"Let the kitchen pick — plate after plate of fresh, seasonal small dishes."}],mustorder:"Chef's choice menu for dinner.",notes:'Pair with BAEST or Cleo in the same neighbourhood.'},
+  {id:'pirlo',name:'Pirlo Vin',type:'bar',meals:['dinner','drinks'],cuisine:'Wine Bar + Osteria',loc:'Strandlodsvej 42a',price:'2-star',lat:55.6643,lng:12.6216,vibe:'Intimate wine bar and osteria on Amager — off the beaten path, loyal following. The food is genuinely excellent.',featured:[{name:'Torsk (Cod)',desc:'The clear highlight — perfectly cooked, full of flavour. The dish that keeps people coming back.'},{name:'Mezze maniche pasta',desc:'Short tube pasta, beautifully sauced. Possibly the best pasta course outside dedicated pasta spots.'}],mustorder:'Torsk + mezze maniche + pannacotta if available.',notes:'Worth the trip to Amager. Great for a quieter evening.'},
+  {id:'nextdoor',type:'casual',name:'Next Door Cafe',meals:['breakfast','lunch'],cuisine:'Breakfast / Brunch',loc:'Larsbjornsstrade 23',price:'1-star',lat:55.6774,lng:12.5718,
+   vibe:'Quirky kitschy gem tucked off Stroget in the Latin Quarter. Purple walls, eclectic decor, tiny patio overlooking the street. One of the most warmly reviewed breakfast spots in the city.',
+   featured:[{name:'Blueberry pancakes',desc:'Fluffy, fresh, consistently praised as the signature dish.'},{name:'Combo Breakfast Plate',desc:'Try a little of everything - eggs, bacon, bread, juice. Great for indecisive mornings.'}],
+   mustorder:'Blueberry pancakes or the combo plate. Fresh-pressed juices are a must.',
+   notes:'Go early to beat the queue. Very affordable by Copenhagen standards. Outdoor seating in summer.'},
+  {id:'segalls',type:'casual',name:'Cafe Segalls',meals:['breakfast','lunch'],cuisine:'Breakfast / Brunch / Smorrebrod',loc:'Vingardstrade 17',price:'2-star',lat:55.6793,lng:12.5836,
+   vibe:'Hidden gem near Nyhavn. Paris bistro meets jazz bar energy. 4.9 stars on Tripadvisor. Run by Sebastian Segall with a deeply personal hospitable feel.',
+   featured:[{name:'Mushroom omelette',desc:'Consistently praised as the standout savoury dish - generous, flavourful, beautifully made.'},{name:'Smorrebrod',desc:'Avocado on rye, beef tartar - fresh ingredients, beautiful presentation.'}],
+   mustorder:'Mushroom omelette or the avocado rye. Cheesecake if available.',
+   notes:'Opens early at 8am. Cozy indoor and outdoor seating. Between Christiansborg and Nyhavn.'},
+  {id:'madogkaffe',type:'casual',name:'Mad and Kaffe',meals:['breakfast','lunch'],cuisine:'Build-Your-Own Brunch',loc:'Sonder Boulevard 68',price:'2-star',lat:55.6677,lng:12.5545,
+   vibe:'Copenhagen brunch institution in Vesterbro, 5 min walk from Villa Copenhagen. Won best cafe in Copenhagen 2015. Famous for colourful customisable breakfast boards.',
+   featured:[{name:'Customisable breakfast board',desc:'Pick 5 or 7 small dishes from a list: avocado with chilli oil and almonds, scrambled eggs, smoked salmon, rye bread, cinnamon bun, yoghurt muesli. Go for 7 dishes shared between two.'},{name:'Avocado with chilli oil and baked almonds',desc:'The most-ordered single item. Simple but exceptional.'}],
+   mustorder:'7 dishes to share between two. Include avocado, scrambled eggs, smoked salmon, and cinnamon bun.',
+   notes:'Very popular - go at opening or book online. Breakfast boards end at 12pm. Walking distance from Villa Copenhagen.'},
+  {id:'o12',type:'casual',name:'O12 Coffee and Eatery',meals:['breakfast','lunch'],cuisine:'Breakfast / Brunch',loc:'Oster Farimagsgade 12b',price:'2-star',lat:55.6887,lng:12.5722,
+   vibe:'Osterbro neighbourhood gem with London coffee-bar energy. Uses Ozone Coffee Roasters beans. 4.7 Google stars across 1,200+ reviews. Among Copenhagen brunch elite per VisitCopenhagen.',
+   featured:[{name:'O12 Plate',desc:'The signature - a generously portioned breakfast plate with top-notch quality across every element.'},{name:'Turkish Eggs (Cilbir)',desc:'Poached eggs over yoghurt with chilli butter. Praised as one of the most original dishes on the menu.'},{name:'Pancakes with peanut butter cream',desc:'Sweet indulgence, frequently called out as a must-try.'}],
+   mustorder:'O12 Plate or Turkish Eggs. Avocado smash is also a standout. Freshly pressed juice.',
+   notes:'Slightly pricey but worth it. Outdoor seating available. 25 min bike from Villa Copenhagen or 20 min from 25hours.'},
+  {id:'junobakery',type:'casual',name:'Juno the Bakery',meals:['breakfast'],cuisine:'Bakery / Breakfast',loc:'Arhusgade 48, Osterbro',price:'1-star',lat:55.7062,lng:12.5816,
+   vibe:'The best bakery in Copenhagen and arguably in Scandinavia. Former Noma chef Emil Glaser. Famous for the cardamom bun — a light, airy, buttery Swedish kardemummabulla that people travel across the city to eat. Long lines form daily but move fast.',
+   featured:[{name:'Cardamom bun (kardemummabulla)',desc:'Light, airy, buttery — nothing like the dense versions elsewhere. Dipped in browned butter and cardamom sugar after baking. The thing Juno is famous for.'},{name:'Pistachio croissant',desc:'Perfectly laminated with generous pistachio filling. One of the best in the city.'}],
+   mustorder:'Cardamom bun. Get there early — they sell out. Add the almond croissant if available.',
+   notes:'Closed Mon-Tue. Open Wed-Sat 7:30am, Sun 9am. In Osterbro — 25 min bike from Villa Copenhagen.'},
+  {id:'fiskebar',type:'confirmed',name:'Kodbyens Fiskebar',meals:['dinner'],cuisine:'Seafood',loc:'Flaesketorvet 100, Vesterbro',price:'3-star',lat:55.6641,lng:12.5508,
+   vibe:'Michelin Bib Gourmand. Pioneer of the Meatpacking District transformation. Industrial-style former butchers shop, buzzy and informal. Founded by ex-Noma sommelier Anders Selmer. The menu is a love letter to the ocean — everything is off-the-boat fresh. Summer terrace is one of the best in the city.',
+   featured:[{name:'Smoked fish and chips',desc:'The signature — lightly smoked haddock in a delicate batter, triple-fried chips, served in a newspaper cone. The dish that put Fiskebar on the map.'},{name:'Oyster selection (6 kinds)',desc:'Each with detailed tasting notes. The best oysters in Copenhagen by consistent consensus.'},{name:'Mussels from Limfjord',desc:'Steamed with apple cider. Simple, seasonal, exceptional.'}],
+   mustorder:'Smoked fish and chips plus a selection of oysters. Add the catch of the day.',
+   notes:'Dinner from 5:30pm. Book ahead - fills every night. Terrace is spectacular in July.',reserv:'Mon Jul 20 · 5:30 PM · Table for 2',conf:'Cancel 4hrs before · Changes until 2hrs before · High chairs available'},
+  {id:'theo',type:'dining',name:'Theo',meals:['lunch','dinner'],cuisine:'Modern European Bistronomy',loc:'Skindergade, City Center',price:'3-star',lat:55.6795,lng:12.5757,
+   vibe:'Michelin recommended. Pioneer of bistronomy in Copenhagen — bistro plus gastronomy. Sister to Norrlyst and Gemini. Informal, vibrant room in the heart of the city near the university. Modern European dishes with bold Nordic flavours and global influences. 4-course set lunch, 7-course dinner.',
+   featured:[{name:'Stracciatella with pumpkin, salsa macha and parsley pesto',desc:'The kind of dish Michelin inspectors specifically call out — ingredients doing their best work with minimal fuss.'},{name:'Cod with mashed potato, palm cabbage, mussel sauce and kao soi paste',desc:'The signature fusion of Nordic ingredients with global technique. Consistently praised.'}],
+   mustorder:'4-course set lunch for exceptional value. 7-course dinner for the full experience. Order the tasting menu rather than a la carte.',
+   notes:'Book ahead. Great value for the quality. Berlinske gave it 4 stars. Both lunch and dinner worth it.'},
+  {id:'laneta',type:'casual',name:'La Neta',meals:['lunch','dinner'],cuisine:'Mexican Taqueria',loc:'Norrebrogade 29, Norrebro',price:'1-star',lat:55.6891,lng:12.5493,
+   vibe:'Copenhagen best Mexican taqueria. Started in Stockholm, now a Norrebro institution. Means "The Truth" in Mexican slang. Tortillas pressed in-house from imported Mexican masa. Mikkeller collaboration — 10 craft beer taps alongside the food. No reservations, fast, casual, excellent.',
+   featured:[{name:'Carnitas or al pastor tacos',desc:'The most-praised fillings — slow-cooked pork, properly charred, loaded into handmade tortillas. Reviewers who lived in Mexico say these are the real thing.'},{name:'Gringa taco',desc:'Quesadilla-taco hybrid with melted cheese. The sleeper hit on the menu.'},{name:'Chips and guacamole',desc:'House-made, fresh, the essential opener.'}],
+   mustorder:'3-4 tacos per person — carnitas, pastor, and gringa. Start with chips and guacamole. Pair with a Mikkeller craft beer.',
+   notes:'No reservations. Can get busy evenings — go early or late. Also has a Vesterbro location on Istedgade 88.'},
+  {id:'host',type:'dining',name:'Host',meals:['dinner'],cuisine:'Modern Nordic',loc:'Norre Farimagsgade 41, near Norreport',price:'3-star',lat:55.6837,lng:12.5695,
+   vibe:'Michelin recommended 2025. Pronounced "Herst". Busy neighbourhood restaurant near Norreport station. Good value cooking with bold, visually impressive Nordic dishes. Set menus with lots of extra surprises. Strong on fish and shellfish, outstanding vegetarian options.',
+   featured:[{name:'Celeriac with truffle and Vesterhavsost',desc:'The vegetarian highlight Michelin inspectors specifically call out. Deep, complex, earthy. One of the best vegetarian dishes in the city.'},{name:'Nordic fish and shellfish course',desc:'Seasonal, always fresh. The centrepiece of the set menu changes with what is best that week.'}],
+   mustorder:'Book the set menu — that is where the surprises are. Do not order a la carte.',
+   notes:'Very close to 25hours Hotel (5 min walk) — ideal for your final Copenhagen nights Jul 20. Book ahead.'},
+  {id:'mother',type:'casual',name:'Mother',meals:['lunch','dinner'],cuisine:'Sourdough Pizza',loc:'Hokerboderne 9-15, Vesterbro',price:'2-star',lat:55.6646,lng:12.5497,
+   vibe:'Meatpacking District institution. Italian founders, sourdough mother dough now 16+ years old, seawater in the base for a lighter digest. Margherita ranked top 50 pizzas globally. Wood-fired, leopard-spotted, irreplaceable. Weekend brunch with live music.',
+   featured:[{name:'Pizza Margherita',desc:'Top 50 pizzas in the world. The benchmark. Order it alongside something more adventurous.'},{name:'Burning Love pizza',desc:'Potato, fried onion, and smoky Danish bacon. Sounds wrong, tastes unforgettable.'},{name:'Pizza Burrata',desc:'Buffalo mozzarella, fresh burrata, simple but exceptional with the sourdough base.'}],
+   mustorder:'Margherita plus one adventurous pizza. The sourdough base is the star — everything on it tastes better than it should.',
+   notes:'No reservations for groups under 6. Can queue — go early or at off-peak hours. 5 min walk from Villa Copenhagen.'},
+  {id:'aamanns',type:'dining',name:'Aamanns',meals:['lunch','dinner'],cuisine:'Modern Smorrebrod',loc:'Oster Farimagsgade 10',price:'2-star',lat:55.6887,lng:12.5733,
+   vibe:'Adam Aamanns revolutionised Copenhagen smorrebrod. Organic, seasonal, every component thoughtfully composed. The deli serves lunch only. Aamanns 1921 near Graabrodretorv serves both lunch and a contemporary dinner take on traditional Danish inn food.',
+   featured:[{name:'Herring smorrebrod with pickled onions and horseradish',desc:'The signature. The benchmark for herring smorrebrod in the city — properly composed, nothing superfluous.'},{name:'Chicken salad with crisp herbs',desc:'The other Aamanns classic — silky, bright, the best version of this dish in Copenhagen.'}],
+   mustorder:'Order 3-4 smorrebrod pieces each for lunch. Include the herring and the chicken salad. Pair with aquavit if you are feeling Danish.',
+   notes:'Deli open for lunch. Aamanns 1921 (Graabrodretorv area) does dinner too. Both worth it.'},
+  {id:'marvben',type:'dining',name:'Marv and Ben',meals:['dinner'],cuisine:'Modern Nordic',loc:'Snaregade 4, City Center',price:'3-star',lat:55.6755,lng:12.5771,
+   vibe:'Michelin Bib Gourmand. Marrow and Bone in English. Charming two-storey crooked old house on one of Copenhagens oldest cobbled streets near Gammel Strand canal. Young energetic team, street art murals on the walls, completely unfussy Nordic cuisine with depth and finesse.',
+   featured:[{name:'Six Favourites tasting menu',desc:'Six options each evening — lamb with yellow beets and bone marrow, sea buckthorn with butternut and honey. Try them all via the set menu.'},{name:'Teres major with smoked bone marrow and yellow beets',desc:'The signature meat course — consistently the dish that draws people back.'}],
+   mustorder:'Go for the Six Favourites menu. Add wine pairing — the team picks well. The full experience for 725 DKK per person is one of the best value dinners in Copenhagen.',
+   notes:'Book ahead — very popular. Dinner only from 5:30pm. Location on Snaregade is part of the charm — walk along the canal first.'},
+  {id:'frank',type:'dining',name:'Frank',meals:['dinner'],cuisine:'Modern Bistro',loc:'Gronnegade 33, near Kongens Nytorv',price:'3-star',lat:55.6815,lng:12.5812,
+   vibe:'One of Copenhagen best luxury bistros since 2017. Now at a new address near Kongens Nytorv. Large windows, white tablecloths, elegant but relaxed. Head Chef Anders Strier blends Mediterranean and Japanese influences. Famous for possibly the most impressive wine list in the city at this price point.',
+   featured:[{name:'Deep-fried Gillardeau oyster with Sichuan pepper, Japanese mayo and grapefruit',desc:'The dish that defines Frank — classic ingredient, global technique, perfectly executed.'},{name:'Beef tartare',desc:'Consistently the most praised dish by reviewers. Sharp, precise, classic.'},{name:'Octopus with grilled pineapple, sobrassada, potato and aioli',desc:'The signature summer plate — punchy, confident, memorable.'}],
+   mustorder:'5-course tasting menu at 650 DKK is exceptional value. Add wine pairing — the list is the reason to come.',
+   notes:'Book ahead. Dinner only. One of the best wine lists in Copenhagen at any price. Reviewers consistently call it a magical night.'},
+  {id:'hartbageri',type:'casual',name:'Hart Bageri',meals:['breakfast'],cuisine:'Bakery / Breakfast',loc:'Hokerboderne 17, Vesterbro',price:'1-star',lat:55.6648,lng:12.5501,
+   vibe:'Founded by Richard Hart — former head baker at Tartine in San Francisco, then Noma. Co-owner Rene Redzepi. Noma serves Hart bread. Inspired the bakery scenes in The Bear Season 2. Multiple locations across Copenhagen. Iconic status — the sourdough and the cardamom bun are both legendary. 2 min walk from BAEST.',
+   featured:[{name:'Cardamom bun',desc:'Made from leftover croissant dough — flaky, caramelized outside, buttery inside. Dipped in browned butter and cardamom sugar. Multiple reviewers call it the best pastry they have ever had.'},{name:'Sourdough bread',desc:'The signature. Sells out fast every morning. Ask for it warm if available.'},{name:'Almond croissant',desc:'Twice-baked, generous almond filling, one of the most praised items on the menu.'}],
+   mustorder:'Cardamom bun plus almond croissant. Go early — the bread sells out by mid-morning.',
+   notes:'Vesterbro location at Hokerboderne 17 is 2 min from BAEST and Mother. Open every day from 7:30am.'},
+  {id:'marvin',type:'casual',name:'Marvin',meals:['lunch','dinner'],cuisine:'Modern Cafe / Lunch',loc:'Storgatan 41B, Malmo',price:'2-star',lat:55.6052,lng:13.0028,
+   vibe:'Relaxed, buzzy neighbourhood lunch spot on the main drag in central Malmo. Simple, honest food done well. Popular with locals. Book online before 8am on Saturdays or call ahead.',
+   featured:[{name:'Seasonal lunch menu',desc:'Short, focused menu that changes regularly. Fresh ingredients, well-executed. Go with whatever is on that day.'},{name:'Weekend specials',desc:'Saturday menu tends to be slightly more indulgent than weekday. Ask staff what they recommend.'}],
+   mustorder:'Ask the staff what is best that day - the menu rotates. Pair with a glass of wine.',
+   notes:'Open Sat 11:30am-9:30pm. Online bookings close at 8am Saturdays - call 076-301 25 49 after that. Storgatan 41B.',
+   reserv:'Sat Jul 18 - Lunch',conf:'Book via easytable or call 076-301 25 49'},
+  {id:'bullen',type:'confirmed',name:'Bullen',meals:['dinner'],cuisine:'Swedish Classic / A la Carte',loc:'Storgatan 35, Malmo',price:'2-star',lat:55.6048,lng:13.0022,
+   vibe:'Malmo institution on Storgatan. Classic Swedish pub-restaurant with an excellent a la carte menu. Cozy, unpretentious, serious about the food. Known for traditional Swedish dishes elevated with care - the entrecote, pepper steak, and fish dishes are all standouts.',
+   featured:[{name:'Entrecote with bearnaise',desc:'Entrecote with bearnaise sauce, red wine sauce, tomato salad and Parmesan fries. 389 SEK. The crowd favourite.'},{name:'Pepper steak (beef tenderloin)',desc:'Potato gratin, bacon wrapped haricots verts and Cognac pepper sauce. 385 SEK. The premium option.'},{name:'Toast Skagen with bleak roe',desc:'Classic Swedish starter - shrimp salad on toast with bleak roe and lemon. 229 SEK. Must order to start.'}],
+   mustorder:'Toast Skagen to start. Entrecote or pepper steak for main. Creme brulee to finish.',
+   notes:'Open Sat 12pm-1am, kitchen until 10:30pm. Dinner only from 5:30pm onward.',
+   reserv:'Sat Jul 18 - 5:30 PM - Table for 2',conf:'Dinner reservation confirmed - Storgatan 35, Malmo'},
+  {id:'lu',type:'dining',meals:['lunch','dinner'],name:'LU',cuisine:'Hong Kong Street Food',loc:'Davidshallstorg 3, Malmö',price:'2-star',lat:55.5967,lng:12.9963,
+   vibe:"Hong Kong street food meets Swedish Malmö. Cantonese flavors — spiced, punchy, unapologetically bold. The atmosphere is described as 'a Chinese family reunion in a steaming, chaotic kitchen'. Sharing plates are the format: family-style, 3-4 dishes per couple. One of the most distinctive restaurants in Malmö.",
+   featured:[{name:'Salt & Pepper Scampi (椒盐虾)',desc:'Raw-fried scampi with onion and pepper. A Cantonese classic — crunchy, aromatic, hard to stop eating.'},{name:'Beef Chow Ho Fun (干炒牛河)',desc:'Wok-fried flat wheat noodles with roast beef, bean sprouts, and Chinese spring onion. The benchmark dish for any Cantonese kitchen.'},{name:'Crispy Bottom Dumplings / Wo Tip (鍋貼)',desc:'Pan-fried dumplings, crisp on the bottom, served with sweet soy, Chinese vinegar, and chili oil.'},{name:'48° Cod (蒸鰻魚)',desc:'Gently cooked cod loin with roasted ginger, spring onion, and sweet soy. Clean, precise, delicious.'}],
+   mustorder:'Order family-style — 3 to 4 dishes between two people. Salt & Pepper Scampi and Beef Chow Ho Fun are non-negotiable. Add the crispy wontons to start.',
+   notes:'Dinner reservations from 5pm (Mon–Sun). Lunch is drop-in only. Groups of 6+ get Chef\'s Choice for the whole table. Cash-free restaurant. Sat open from noon.'},
+  {id:'kontrast',type:'dining',meals:['lunch','dinner'],name:'Kontrast Ghee by the Sea',cuisine:'North Indian / Halal Punjabi',loc:'Sundspromenaden 7, Västra Hamnen, Malmö',price:'2-star',lat:55.6135,lng:12.9921,
+   vibe:'Waterfront North Indian restaurant on Malmö\'s stunning Western Harbour. Halal Punjabi food made entirely from scratch — bold, deeply spiced, generous. The dining room looks out over the Öresund strait with water on three sides. The combination of ocean views and proper Punjabi cooking makes this one of the most memorable meals you can have in Malmö.',
+   featured:[{name:'Ambersari Bhuna Lamb',desc:'The most consistently praised dish — slow-cooked lamb with deep Punjabi spicing. Reviewers call it the best thing they\'ve eaten in Malmö. Non-negotiable.'},{name:'Chicken Biryani',desc:'Aromatic, layered, properly made. Uses whole spices and long-grain rice. One of the most ordered dishes.'},{name:'Peshawari Naan',desc:'Stuffed with almonds and coconut. Pillowy, slightly sweet, pairs with everything. Order multiple.'}],
+   mustorder:'Ambersari bhuna lamb is non-negotiable. Add the chicken biryani and at least two Peshawari naans. Share 3-4 dishes between two.',
+   notes:'Halal certified. Stunning water views over the Öresund — short walk from Turning Torso and Western Harbour esplanade. Perfect for a scenic Malmö lunch or dinner. Second location at Möllevångstorget 6B for a more neighbourhood feel.'}
+];
+
+const TC={confirmed:'#34d399',dining:'#fbbf24',casual:'#86efac',bar:'#f87171'};
+const TL={confirmed:'Confirmed Dining',dining:'Restaurant',casual:'Casual',bar:'Bar & Wine'};
+let assigningId=null,mapInst=null,mapMarkers={},mapLayers={},rFilter='all',rMealFilter='all',rHoodFilter='all',rView='list';
+const HOOD_GROUPS={
+  'Waterfront':['Waterfront','Christianshavn','Refshaleøen'],
+  'Malmö':['Malmö','Malmö (Västra Hamnen)']
+};
+const mealPlan={'jul15-dinner':'koan','jul16-dinner':'baest','jul20-dinner':'fiskebar','jul18-lunch':'marvin','jul18-dinner':'bullen'};
+
+window.onload=function(){buildSidebar();buildRestList();buildPlanner();initMap();initCalendar();};
+
+function selectCalDay(key){
+  document.querySelectorAll('.cal-day').forEach(function(d){d.classList.remove('active');});
+  var cd=document.getElementById('cal-day-'+key);if(cd)cd.classList.add('active');
+  document.querySelectorAll('.iday').forEach(function(d){d.style.display='none';});
+  var id=document.getElementById('iday-'+key);if(id)id.style.display='block';
+}
+
+function extractTime(text){
+  var m=text.match(/(\d{1,2}:\d{2})\s*([AaPp][Mm])/);
+  if(!m)return null;
+  return m[1]+' '+m[2].toUpperCase();
+}
+
+function initCalendar(){
+  selectCalDay('jul15');
+  document.querySelectorAll('.ileg').forEach(function(leg){
+    var timeStr=null;
+    // 1. Check il-from
+    var fromEl=leg.querySelector('.il-from');
+    if(fromEl)timeStr=extractTime(fromEl.textContent);
+    // 2. Check chips — prefer "Departs" chip first
+    if(!timeStr){
+      var chips=leg.querySelectorAll('.il-chip');
+      chips.forEach(function(c){if(!timeStr&&/depart/i.test(c.textContent))timeStr=extractTime(c.textContent);});
+      if(!timeStr)chips.forEach(function(c){if(!timeStr)timeStr=extractTime(c.textContent);});
+    }
+    // 3. Check il-note as last resort
+    if(!timeStr){var noteEl=leg.querySelector('.il-note');if(noteEl)timeStr=extractTime(noteEl.textContent);}
+    // Build right block
+    var right=document.createElement('div');right.className='il-right';
+    if(timeStr){var t=document.createElement('div');t.className='il-time';t.textContent=timeStr;right.appendChild(t);}
+    var chev=document.createElement('span');chev.className='il-chevron';chev.textContent='▾';
+    right.appendChild(chev);
+    leg.appendChild(right);
+    leg.addEventListener('click',function(e){leg.classList.toggle('expanded');});
+  });
+}
+
+function showPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id+'-panel').classList.add('active');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  if(id==='map'&&mapInst)setTimeout(function(){mapInst.invalidateSize();},50);
+}
+
+const NBHD={
+  koan:'Waterfront',bobe:'City Center',schonnemann:'City Center',levi:'City Center',
+  cleo:'Nørrebro',rufino:'Christianshavn',pluto:'City Center',mangia:'City Center',
+  labanchina:'Refshaleøen',baest:'Nørrebro',gasoline:'City Center',popl:'Christianshavn',
+  broens:'Christianshavn',slurp:'City Center',poulette:'Nørrebro',fabro:'City Center',
+  lillepetra:'City Center',pompette:'Nørrebro',barsomm:'City Center',melo:'City Center',
+  barmoro:'Østerbro',pirlo:'Amager',nextdoor:'City Center',segalls:'City Center',
+  madogkaffe:'Vesterbro',o12:'Østerbro',junobakery:'Østerbro',fiskebar:'Vesterbro',
+  theo:'City Center',laneta:'Nørrebro',host:'City Center',mother:'Vesterbro',
+  aamanns:'Østerbro',marvben:'City Center',frank:'City Center',hartbageri:'Vesterbro',
+  marvin:'Malmö',bullen:'Malmö',lu:'Malmö',kontrast:'Malmö (Västra Hamnen)'
+};
+
+const MEAL_SECS=[
+  {key:'breakfast',icon:'☕'},
+  {key:'lunch',icon:'☀️'},
+  {key:'dinner',icon:'🍽'},
+  {key:'drinks',icon:'🍷'}
+];
+
+function buildSidebar(){
+  MEAL_SECS.forEach(function(sec){
+    var body=document.getElementById('sb-body-'+sec.key);
+    var ct=document.getElementById('sb-ct-'+sec.key);
+    var list=RESTAURANTS.filter(function(r){
+      return r.type!=='confirmed'&&r.meals&&r.meals.indexOf(sec.key)!==-1;
+    });
+    if(ct)ct.textContent=list.length;
+    list.forEach(function(r){
+      var div=document.createElement('div');div.className='sb-item';div.id='sb-'+r.id;
+      var nbhd=NBHD[r.id]||'';
+      div.innerHTML='<div class="sb-dot" style="background:'+TC[r.type]+'"></div>'+
+        '<div class="sb-name-block"><div class="sb-name">'+r.name+'</div>'+
+        '<div class="sb-tags"><span class="sb-ctag">'+r.cuisine+'</span>'+
+        (nbhd?'<span class="sb-ntag">'+nbhd+'</span>':'')+
+        '</div></div>';
+      div.onclick=(function(id){return function(){sidebarClick(id);};})(r.id);
+      body.appendChild(div);
+    });
+  });
+}
+
+function toggleSbSection(key){
+  var body=document.getElementById('sb-body-'+key);
+  var chev=document.getElementById('sb-chev-'+key);
+  if(!body)return;
+  var open=body.style.display!=='none';
+  body.style.display=open?'none':'block';
+  if(chev)chev.textContent=open?'▸':'▾';
+}
+
+function sidebarClick(id){
+  if(assigningId===id){cancelAssign();return;}
+  if(assigningId!==null)cancelAssign();
+  startAssigning(id);
+  showPanel('map',document.querySelector('.nb'));
+  highlightMarker(id);showOverlay(id);
+}
+
+function startAssigning(id){
+  assigningId=id;
+  const r=RESTAURANTS.find(x=>x.id===id);
+  document.querySelectorAll('.sb-item').forEach(e=>e.classList.remove('assigning'));
+  const sbEl=document.getElementById('sb-'+id);if(sbEl)sbEl.classList.add('assigning');
+  document.querySelectorAll('.rc').forEach(e=>e.classList.remove('assigning'));
+  const rcEl=document.getElementById('rc-'+id);if(rcEl)rcEl.classList.add('assigning');
+  document.getElementById('assign-hint').classList.add('on');
+  const ph=document.getElementById('planner-hint');ph.classList.add('assigning');
+  ph.textContent='"'+r.name+'" selected — click the Meal Planner tab and click a meal slot to assign';
+  refreshAllSlots();
+}
+
+function cancelAssign(){
+  assigningId=null;
+  document.querySelectorAll('.sb-item').forEach(e=>e.classList.remove('assigning'));
+  document.querySelectorAll('.rc').forEach(e=>e.classList.remove('assigning'));
+  document.getElementById('assign-hint').classList.remove('on');
+  const ph=document.getElementById('planner-hint');ph.classList.remove('assigning');
+  ph.textContent='Select a restaurant from the sidebar or Restaurants tab, then click a meal slot to assign it';
+  unhighlightAll();closeOverlay();refreshAllSlots();
+  const active=document.querySelector('.rc.active');
+  if(active){const id=active.id.replace('rc-','');renderDetail(id);}
+}
+
+function mkIcon(color,size,label,bold,glow){
+  const fs=bold?11:10,fw=bold?600:400,tc=bold?'#f0ede8':'#b0ada8';
+  const shadow=glow?'0 0 0 4px '+color+'44,0 0 14px '+color+'77,0 2px 6px rgba(0,0,0,.5)':'0 2px 5px rgba(0,0,0,.4)';
+  const border=bold?'2.5px solid rgba(255,255,255,.55)':'1.5px solid rgba(255,255,255,.2)';
+  const lbl=label?'<div style="position:absolute;left:'+(size+4)+'px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:'+fs+'px;font-weight:'+fw+';color:'+(glow?'#fbbf24':tc)+';background:rgba(14,14,16,.88);padding:1px 6px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none'+(glow?';border:1px solid rgba(251,191,36,.3)':'')+'">' +label+'</div>':'';
+  return L.divIcon({className:'',html:'<div style="position:relative;display:flex;align-items:center"><div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+color+';border:'+border+';box-shadow:'+shadow+';flex-shrink:0"></div>'+lbl+'</div>',iconSize:[size,size],iconAnchor:[size/2,size/2]});
+}
+
+function initMap(){
+  mapInst=L.map('map').setView([55.678,12.574],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(mapInst);
+  // Create layer groups — all added to map by default
+  ['hotels','transit','confirmed','dining','casual','bar'].forEach(function(k){
+    mapLayers[k]=L.layerGroup().addTo(mapInst);
+  });
+  // Infrastructure markers
+  [
+    {lat:55.612,lng:12.6477,c:'#a78bfa',s:15,lbl:'CPH Airport',name:'Copenhagen Airport (CPH)',desc:'T2 · DL218 arr 6:45am Jul 15 · DL219 dep 9:00am Jul 21',t:'Airport',tg:'Jul 15 & 21',layer:'transit'},
+    {lat:55.6713,lng:12.5673,c:'#4a9eff',s:15,lbl:'Villa Copenhagen',name:'Villa Copenhagen',desc:'Wed Jul 15 – Fri Jul 17 · Tietgensgade 39 · Conf: DK035S0416455 · Flexible · Cancel by 4pm Jul 14',t:'Hotel',tg:'Confirmed',layer:'hotels'},
+    {lat:55.6813,lng:12.5725,c:'#4a9eff',s:15,lbl:'25hours Hotel',name:'25hours Hotel Indre By',desc:'Sun Jul 19 – Tue Jul 21 · Conf: 616195396 · Flexible',t:'Hotel',tg:'Confirmed',layer:'hotels'},
+    {lat:55.6728,lng:12.5649,c:'#2dd4bf',s:12,lbl:'Central Station',name:'Copenhagen Central Station',desc:'Øresundståg to Malmö · ~35 min · Every 20 min',t:'Transit',tg:'Train Hub',layer:'transit'},
+    {lat:55.6835,lng:12.5722,c:'#2dd4bf',s:12,lbl:'Nørreport',name:'Nørreport Station',desc:'Metro M2 direct to/from CPH Airport · 24 min · DKK 36',t:'Transit',tg:'Metro Hub',layer:'transit'}
+  ].forEach(function(p){
+    L.marker([p.lat,p.lng],{icon:mkIcon(p.c,p.s,p.lbl,true,false)})
+     .bindPopup('<div class="lpu"><div class="lpu-type" style="color:'+p.c+'">'+p.t+'</div><div class="lpu-name">'+p.name+'</div><div class="lpu-detail">'+p.desc+'</div><span class="lpu-tag" style="background:'+p.c+'25;color:'+p.c+'">'+p.tg+'</span></div>',{maxWidth:210})
+     .addTo(mapLayers[p.layer]);
+  });
+  // Restaurant markers
+  RESTAURANTS.forEach(function(r){
+    var color=TC[r.type],size=r.type==='confirmed'?15:9,bold=r.type==='confirmed';
+    var label=r.type==='confirmed'?r.name+' ★':r.name;
+    var m=L.marker([r.lat,r.lng],{icon:mkIcon(color,size,label,bold,false)})
+      .bindPopup('<div class="lpu"><div class="lpu-type" style="color:'+color+'">'+TL[r.type]+'</div><div class="lpu-name">'+r.name+'</div><div class="lpu-detail">'+r.cuisine+' · '+r.loc+'</div><span class="lpu-tag" style="background:'+color+'25;color:'+color+'">'+(r.type==='confirmed'?'Reserved':'Shortlist')+'</span></div>',{maxWidth:200})
+      .addTo(mapLayers[r.type]);
+    m.on('click',function(){sidebarClick(r.id);});
+    mapMarkers[r.id]={marker:m,color:color,size:size,label:label,bold:bold,layer:r.type};
+  });
+  // Route polylines → hotels layer
+  L.polyline([[55.6713,12.5673],[55.6718,12.565],[55.6728,12.5649]],{color:'#4a9eff',weight:2,dashArray:'6,4',opacity:.4}).addTo(mapLayers.hotels);
+  L.polyline([[55.6835,12.5722],[55.682,12.572],[55.6813,12.5725]],{color:'#2dd4bf',weight:2,dashArray:'4,4',opacity:.4}).addTo(mapLayers.transit);
+}
+
+function toggleLayer(name,btn){
+  if(!mapLayers[name])return;
+  if(mapInst.hasLayer(mapLayers[name])){mapInst.removeLayer(mapLayers[name]);btn.classList.remove('on');}
+  else{mapInst.addLayer(mapLayers[name]);btn.classList.add('on');}
+}
+
+function highlightMarker(id){
+  unhighlightAll();
+  var e=mapMarkers[id];if(!e)return;
+  e.marker.setIcon(mkIcon(e.color,e.bold?18:13,e.label+' <-',true,true));
+  mapInst.panTo(e.marker.getLatLng(),{animate:true,duration:.4});
+}
+
+function unhighlightAll(){
+  Object.keys(mapMarkers).forEach(function(id){
+    var e=mapMarkers[id];e.marker.setIcon(mkIcon(e.color,e.size,e.label,e.bold,false));
+  });
+}
+
+function showOverlay(id){
+  var r=RESTAURANTS.find(function(x){return x.id===id;});if(!r)return;
+  var color=TC[r.type];
+  var confH=r.type==='confirmed'?'<div class="mo-conf"><div class="mo-conf-t">Reservation Confirmed</div><div class="mo-conf-d">'+r.reserv+'<br>'+(r.conf||'')+'</div></div>':'';
+  var featH=r.featured.map(function(f){return'<div class="mo-dish"><div class="mo-dish-n">'+f.name+'</div><div class="mo-dish-d">'+f.desc+'</div></div>';}).join('');
+  document.getElementById('mo-inner').innerHTML='<div class="mo-type" style="color:'+color+'">'+TL[r.type]+' · '+r.cuisine+'</div><div class="mo-name">'+r.name+'</div><div class="mo-sub">'+r.loc+' · '+r.price+'</div><div class="mo-body">'+confH+'<div class="mo-st">Vibe</div><div class="mo-text">'+r.vibe+'</div><div class="mo-st">Featured Dishes</div>'+featH+'<div class="mo-st">Must Order</div><div class="mo-text">'+r.mustorder+'</div><div class="mo-text" style="color:var(--text3);font-size:10px;margin-top:6px;font-style:italic">'+r.notes+'</div><button class="mo-btn" onclick="showPanel(\'planner\',document.querySelectorAll(\'.nb\')[2]);">Go to Meal Planner to assign</button></div>';
+  document.getElementById('map-overlay').classList.add('on');
+}
+function closeOverlay(){document.getElementById('map-overlay').classList.remove('on');}
+
+function buildRestList(){
+  var el=document.getElementById('rest-list-inner');el.innerHTML='';
+  // Apply grid/list class
+  if(rView==='grid')el.classList.add('grid-mode');else el.classList.remove('grid-mode');
+  var list=RESTAURANTS.filter(function(r){
+    var typeMatch=rFilter==='all'||r.type===rFilter;
+    var mealMatch=rMealFilter==='all'||(r.meals&&r.meals.indexOf(rMealFilter)!==-1);
+    var hood=NBHD[r.id]||'';
+    var hoodMatch=rHoodFilter==='all'||(HOOD_GROUPS[rHoodFilter]?HOOD_GROUPS[rHoodFilter].indexOf(hood)!==-1:hood===rHoodFilter);
+    return typeMatch&&mealMatch&&hoodMatch;
+  });
+  var countEl=document.getElementById('rest-list-count');
+  if(countEl)countEl.textContent=list.length+' restaurant'+(list.length===1?'':'s');
+  list.forEach(function(r){
+    var color=TC[r.type],dish=r.featured[0]?r.featured[0].name:'';
+    var div=document.createElement('div');div.className='rc';div.id='rc-'+r.id;
+    div.innerHTML='<div class="rc-top"><div class="rc-dot" style="background:'+color+'"></div><div class="rc-name">'+r.name+'</div><div class="rc-badge '+(r.type==='confirmed'?'tag-c':'tag-s')+'">'+(r.type==='confirmed'?'Booked':'Shortlist')+'</div></div><div class="rc-sub">'+r.cuisine+' · '+(NBHD[r.id]||r.loc)+'</div>'+(dish&&rView==='list'?'<div class="rc-dish">Featured: '+dish+'</div>':'');
+    div.onclick=function(){restCardClick(r.id);};el.appendChild(div);
+  });
+}
+
+function filterRest(t,btn){rFilter=t;document.querySelectorAll('.fchip[data-t]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
+function filterMeal(m,btn){rMealFilter=m;document.querySelectorAll('.fchip[data-m]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
+function filterHood(h,btn){rHoodFilter=h;document.querySelectorAll('.fchip[data-h]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
+function setView(v){
+  rView=v;
+  document.getElementById('btn-list').classList.toggle('on',v==='list');
+  document.getElementById('btn-grid').classList.toggle('on',v==='grid');
+  buildRestList();
+}
+
+function restCardClick(id){
+  document.querySelectorAll('.rc').forEach(function(c){c.classList.remove('active');});
+  document.getElementById('rc-'+id).classList.add('active');
+  if(assigningId===id){cancelAssign();renderDetail(id);return;}
+  if(assigningId!==null)cancelAssign();
+  renderDetail(id);startAssigning(id);highlightMarker(id);
+}
+
+function renderDetail(id){
+  var r=RESTAURANTS.find(function(x){return x.id===id;});if(!r)return;
+  var color=TC[r.type],isA=assigningId===id;
+  var confH=r.type==='confirmed'?'<div class="rd-conf"><div class="rd-conf-t">Reservation Confirmed</div><div class="rd-conf-d">'+r.reserv+'<br>'+(r.conf||'')+'</div></div>':'';
+  var featH=r.featured.map(function(f){return'<div class="rd-dish"><div class="rd-dish-n">'+f.name+'</div><div class="rd-dish-d">'+f.desc+'</div></div>';}).join('');
+  document.getElementById('rest-detail').innerHTML='<div class="rd-hero"><div class="rd-chips"><div class="rd-chip" style="color:'+color+';border-color:'+color+'40">'+TL[r.type]+'</div><div class="rd-chip">'+r.cuisine+'</div><div class="rd-chip">'+r.price+'</div></div><div class="rd-name">'+r.name+'</div><div class="rd-addr">'+r.loc+'</div>'+confH+'</div><div class="rd-body"><div class="rd-sec"><div class="rd-sec-t">Vibe</div><div class="rd-text">'+r.vibe+'</div></div><div class="rd-sec"><div class="rd-sec-t">Featured Dishes</div>'+featH+'</div><div class="rd-sec"><div class="rd-sec-t">Must Order</div><div class="rd-text">'+r.mustorder+'</div></div><div class="rd-sec"><div class="rd-sec-t">Notes</div><div class="rd-text">'+r.notes+'</div></div><button class="rd-assign-btn '+(isA?'cancelbtn':'')+'" onclick="rdAssignClick(\''+id+'\')">'+(isA?'Cancel assignment':'+ Assign to a meal slot')+'</button></div>';
+}
+
+function rdAssignClick(id){
+  if(assigningId===id){cancelAssign();renderDetail(id);}
+  else{if(assigningId!==null)cancelAssign();startAssigning(id);renderDetail(id);highlightMarker(id);}
+}
+
+var DAYS=[
+  {k:'jul15',lbl:'Wed Jul 15',c:'#2dd4bf',hotel:'Villa Copenhagen',note:'Arrival · Koan 6pm'},
+  {k:'jul16',lbl:'Thu Jul 16',c:'#4a9eff',hotel:'Villa Copenhagen'},
+  {k:'jul17',lbl:'Fri Jul 17',c:'#4a9eff',hotel:'Villa → Malmö',note:'Travel to Malmö'},
+  {k:'jul18',lbl:'Sat Jul 18',c:'#0e7490',hotel:'Clarion Malmö'},
+  {k:'jul19',lbl:'Sun Jul 19',c:'#2dd4bf',hotel:'Malmö → 25hours',note:'Return Copenhagen'},
+  {k:'jul20',lbl:'Mon Jul 20',c:'#4a9eff',hotel:'25hours'},
+  {k:'jul21',lbl:'Tue Jul 21',c:'#a78bfa',hotel:'Home',note:'Departure 9am'}
+];
+var MEALS=['breakfast','lunch','dinner'];
+
+function buildPlanner(){
+  var container=document.getElementById('days-container');container.innerHTML='';
+  DAYS.forEach(function(day){
+    var div=document.createElement('div');div.className='day-card';
+    div.innerHTML='<div class="day-hdr"><div class="day-pill" style="background:'+day.c+'">'+day.lbl+'</div><div class="day-lbl">'+(day.note||'')+'</div><div class="day-hotel">'+day.hotel+'</div></div><div class="meals">'+MEALS.map(function(m){return'<div class="meal-slot" id="slot-'+day.k+'-'+m+'" onclick="slotClick(\''+day.k+'\',\''+m+'\')"><div class="meal-lbl">'+m.charAt(0).toUpperCase()+m.slice(1)+'</div><div id="slotc-'+day.k+'-'+m+'">'+renderSlot(day.k,m)+'</div></div>';}).join('')+'</div>';
+    container.appendChild(div);
+  });
+}
+
+function renderSlot(dk,meal){
+  var rid=mealPlan[dk+'-'+meal];
+  if(!rid)return'<div class="meal-empty">'+(assigningId?'click to assign':'unassigned')+'</div>';
+  var r=RESTAURANTS.find(function(x){return x.id===rid;});if(!r)return'<div class="meal-empty">unassigned</div>';
+  var timeStr='';
+  if(r.reserv){var tm=r.reserv.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);if(tm)timeStr=tm[1];}
+  var timeHtml=timeStr?'<div class="ma-time">'+timeStr+'</div>':'';
+  return'<div class="meal-assigned"><span class="ma-dot" style="background:'+TC[r.type]+'"></span><span class="ma-name">'+r.name+'</span><button class="ma-remove" onclick="removeSlot(event,\''+dk+'\',\''+meal+'\')">x</button><div class="ma-cuisine">'+r.cuisine+'</div>'+timeHtml+'</div>';
+}
+
+function refreshSlot(dk,meal){
+  var el=document.getElementById('slotc-'+dk+'-'+meal);if(el)el.innerHTML=renderSlot(dk,meal);
+  var slot=document.getElementById('slot-'+dk+'-'+meal);
+  if(slot){slot.className='meal-slot'+(assigningId&&!mealPlan[dk+'-'+meal]?' drop-ready':'');slot.onclick=function(){slotClick(dk,meal);};}
+}
+
+function refreshAllSlots(){DAYS.forEach(function(d){MEALS.forEach(function(m){refreshSlot(d.k,m);});});}
+
+var pickerTarget={dk:null,meal:null};
+var pickerFilter_val='all';
+
+function slotClick(dk,meal){
+  if(assigningId){
+    // old flow: assigning from sidebar
+    mealPlan[dk+'-'+meal]=assigningId;
+    var slotEl=document.getElementById('slot-'+dk+'-'+meal);
+    if(slotEl){slotEl.style.background='rgba(52,211,153,.1)';setTimeout(function(){slotEl.style.background='';},700);}
+    var rid=assigningId;cancelAssign();
+    var rcEl=document.getElementById('rc-'+rid);if(rcEl)rcEl.classList.add('active');
+  } else {
+    // new flow: open picker modal
+    openPicker(dk,meal);
+  }
+}
+
+function openPicker(dk,meal){
+  pickerTarget={dk:dk,meal:meal};
+  var dayObj=DAYS.find(function(d){return d.k===dk;});
+  var mealLabel=meal.charAt(0).toUpperCase()+meal.slice(1);
+  document.getElementById('picker-title').textContent=(dayObj?dayObj.lbl:dk)+' — '+mealLabel;
+  pickerFilter_val='all';
+  document.querySelectorAll('.picker-filter').forEach(function(b){b.classList.remove('on');});
+  document.querySelector('.picker-filter[data-t="all"]').classList.add('on');
+  buildPickerList();
+  var el=document.getElementById('meal-picker');
+  el.style.display='flex';
+  document.getElementById('picker-backdrop').style.display='block';
+}
+
+function closePicker(){
+  document.getElementById('meal-picker').style.display='none';
+  document.getElementById('picker-backdrop').style.display='none';
+  pickerTarget={dk:null,meal:null};
+}
+
+function pickerFilter(type,btn){
+  pickerFilter_val=type;
+  document.querySelectorAll('.picker-filter').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  buildPickerList();
+}
+
+function buildPickerList(){
+  var el=document.getElementById('picker-list');
+  el.innerHTML='';
+  var list=pickerFilter_val==='all'?RESTAURANTS:RESTAURANTS.filter(function(r){return r.type===pickerFilter_val;});
+  list.forEach(function(r){
+    var color=TC[r.type];
+    var timeStr='';
+    if(r.reserv){var tm=r.reserv.match(/(\d{1,2}:\d{2}\s*(?:AM|PM)?)/i);if(tm)timeStr=tm[1];}
+    var isCurrent=mealPlan[pickerTarget.dk+'-'+pickerTarget.meal]===r.id;
+    var row=document.createElement('div');
+    row.className='picker-row';
+    if(isCurrent)row.style.background='var(--bg4)';
+    row.innerHTML='<div class="picker-dot" style="background:'+color+'"></div>'+
+      '<div style="flex:1"><div class="picker-name">'+r.name+(isCurrent?' &#x2713;':'')+'</div>'+
+      '<div class="picker-sub">'+r.cuisine+'</div></div>'+
+      (timeStr?'<div class="picker-time">'+timeStr+'</div>':'');
+    row.onclick=(function(rid){return function(){
+      mealPlan[pickerTarget.dk+'-'+pickerTarget.meal]=rid;
+      var slotEl=document.getElementById('slot-'+pickerTarget.dk+'-'+pickerTarget.meal);
+      if(slotEl){slotEl.style.background='rgba(52,211,153,.1)';setTimeout(function(){slotEl.style.background='';},600);}
+      refreshSlot(pickerTarget.dk,pickerTarget.meal);
+      closePicker();
+    };})(r.id);
+    el.appendChild(row);
+  });
+  // Add "clear slot" option if something is assigned
+  if(mealPlan[pickerTarget.dk+'-'+pickerTarget.meal]){
+    var clear=document.createElement('div');
+    clear.className='picker-row';
+    clear.style.cssText='border-top:1px solid var(--border);margin-top:4px';
+    clear.innerHTML='<div class="picker-dot" style="background:var(--text3)"></div><div style="flex:1"><div style="font-size:13px;color:var(--text3)">Clear slot</div></div>';
+    clear.onclick=function(){
+      delete mealPlan[pickerTarget.dk+'-'+pickerTarget.meal];
+      refreshSlot(pickerTarget.dk,pickerTarget.meal);
+      closePicker();
+    };
+    el.appendChild(clear);
+  }
+}
+
+function removeSlot(e,dk,meal){e.stopPropagation();delete mealPlan[dk+'-'+meal];refreshSlot(dk,meal);}
+</script>
+</body>
+</html>
