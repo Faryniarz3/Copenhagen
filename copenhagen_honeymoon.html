@@ -65,6 +65,21 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .rc:hover{background:var(--bg3)}.rc.active{background:var(--bg4);border-left-color:var(--accent)}.rc.assigning{background:rgba(251,191,36,.04);border-left-color:var(--amber)}
 .rc-top{display:flex;align-items:center;gap:7px;margin-bottom:2px}.rc-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}.rc-name{font-size:12px;font-weight:500;color:var(--text);flex:1}.rc-badge{font-size:9px;padding:1px 6px;border-radius:6px}
 .rc-sub{font-size:10px;color:var(--text2)}.rc-dish{font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rest-list-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 12px 0;flex-shrink:0}
+.rest-list-count{font-size:10px;color:var(--text3)}
+.view-btns{display:flex;gap:3px}
+.view-btn{font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s;line-height:1.5}
+.view-btn.on{background:var(--bg4);color:var(--accent);border-color:rgba(201,169,110,.3)}
+.fchip[data-h="Malmö"].on{color:#38bdf8;border-color:#38bdf8}
+.fchip[data-h="Waterfront"].on{color:#67e8f9;border-color:#67e8f9}
+.fchip[data-h="Østerbro"].on{color:#a78bfa;border-color:#a78bfa}
+#rest-list-inner.grid-mode{display:grid!important;grid-template-columns:1fr 1fr;gap:5px;padding:8px;overflow-y:visible}
+.grid-mode .rc{border:1px solid var(--border);border-radius:var(--r);border-left:3px solid transparent;padding:9px 10px;border-bottom:1px solid var(--border)}
+.grid-mode .rc.active{border-left-color:var(--accent)}
+.grid-mode .rc.assigning{border-left-color:var(--amber)}
+.grid-mode .rc-dish{display:none}
+.grid-mode .rc-sub{font-size:9px;line-height:1.35;white-space:normal}
+.grid-mode .rc-name{font-size:11px}
 .rest-detail{flex:1;overflow-y:auto}.rest-detail::-webkit-scrollbar{width:4px}.rest-detail::-webkit-scrollbar-thumb{background:var(--bg4)}
 .rd-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text3);gap:6px}
 .rd-hero{padding:20px 20px 14px;border-bottom:1px solid var(--border)}
@@ -107,14 +122,17 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .cal-content{flex:1;overflow-y:auto;padding:16px 18px}.cal-content::-webkit-scrollbar{width:3px}.cal-content::-webkit-scrollbar-thumb{background:var(--bg4)}
 .iday{margin-bottom:18px}.iday-hdr{display:flex;align-items:center;gap:9px;margin-bottom:8px}.iday-pill{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:10px;color:#0e0e10}.iday-title{font-size:13px;font-weight:500;color:var(--text2)}
 .ilegs{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
-.ileg{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2);cursor:pointer;transition:background .12s;position:relative}.ileg:last-child{border-bottom:none}.ileg:hover{background:var(--bg3)}.ileg.expanded{background:var(--bg3)}
-.il-icon{font-size:18px;flex-shrink:0;width:22px;text-align:center;margin-top:2px}.il-body{flex:1;min-width:0;padding-right:18px}.il-from{font-size:10px;color:var(--text3);margin-bottom:2px}.il-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:0}.il-desc{font-size:11px;color:var(--text2);line-height:1.55;margin-top:5px;margin-bottom:3px;display:none}
+.ileg{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2);cursor:pointer;transition:background .12s;align-items:center}.ileg:last-child{border-bottom:none}.ileg:hover{background:var(--bg3)}.ileg.expanded{background:var(--bg3)}
+.il-icon{font-size:18px;flex-shrink:0;width:22px;text-align:center}.il-body{flex:1;min-width:0}.il-from{font-size:10px;color:var(--text3);margin-bottom:2px}.il-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:0}.il-desc{font-size:11px;color:var(--text2);line-height:1.55;margin-top:5px;margin-bottom:3px;display:none}
 .il-chips{display:none;gap:4px;flex-wrap:wrap;margin-top:6px}.il-chip{font-size:10px;padding:2px 7px;border-radius:7px;background:var(--bg4);color:var(--text2);border:1px solid var(--border)}.il-chip b{color:var(--accent2);font-weight:600}
 .il-note{font-size:10px;padding:5px 8px;border-radius:var(--rsm);background:rgba(74,158,255,.07);border:1px solid rgba(74,158,255,.15);color:#90c8ff;margin-top:5px;line-height:1.5;display:none}
 .il-warn{font-size:10px;padding:5px 8px;border-radius:var(--rsm);background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.15);color:#fde68a;margin-top:5px;line-height:1.5;display:none}
 .il-conf{display:inline-flex;align-items:center;gap:3px;font-size:9px;padding:2px 7px;border-radius:6px;background:rgba(52,211,153,.1);color:var(--emerald);margin-top:5px}
 .ileg.expanded .il-desc{display:block}.ileg.expanded .il-chips{display:flex}.ileg.expanded .il-note{display:block}.ileg.expanded .il-warn{display:block}
-.il-chevron{position:absolute;right:12px;top:14px;font-size:10px;color:var(--text3);pointer-events:none;transition:transform .15s}.ileg.expanded .il-chevron{transform:rotate(180deg)}
+.il-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;flex-shrink:0;min-width:90px;padding-left:10px}
+.il-time{font-family:var(--font-d);font-size:19px;color:var(--accent2);white-space:nowrap;letter-spacing:.01em;line-height:1}
+.il-chevron{font-size:10px;color:var(--text3);pointer-events:none;transition:transform .15s}.ileg.expanded .il-chevron{transform:rotate(180deg)}
+.il-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.il-link{font-size:10px;color:var(--accent2);text-decoration:none;opacity:.85}.il-link:hover{opacity:1;text-decoration:underline}
 #hotels-panel{overflow-y:auto;padding:18px 22px;display:block}
 .h-sec-t{font-family:var(--font-d);font-size:17px;color:var(--accent2);margin-bottom:10px}
 .hotels-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:10px;margin-bottom:20px}
@@ -244,6 +262,22 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <button class="fchip" data-m="dinner" onclick="filterMeal('dinner',this)">&#x1F37D; Dinner</button>
       <button class="fchip" data-m="drinks" onclick="filterMeal('drinks',this)">&#x1F377; Drinks</button>
     </div>
+    <div class="rest-filters" style="padding-top:5px;border-top:none">
+      <button class="fchip on" data-h="all" onclick="filterHood('all',this)">All Areas</button>
+      <button class="fchip" data-h="City Center" onclick="filterHood('City Center',this)">City Center</button>
+      <button class="fchip" data-h="Nørrebro" onclick="filterHood('Nørrebro',this)">Nørrebro</button>
+      <button class="fchip" data-h="Vesterbro" onclick="filterHood('Vesterbro',this)">Vesterbro</button>
+      <button class="fchip" data-h="Waterfront" onclick="filterHood('Waterfront',this)">Waterfront</button>
+      <button class="fchip" data-h="Østerbro" onclick="filterHood('Østerbro',this)">Østerbro</button>
+      <button class="fchip" data-h="Malmö" onclick="filterHood('Malmö',this)">🇸🇪 Malmö</button>
+    </div>
+    <div class="rest-list-hdr">
+      <span class="rest-list-count" id="rest-list-count">40 restaurants</span>
+      <div class="view-btns">
+        <button class="view-btn on" id="btn-list" onclick="setView('list')" title="List view">☰</button>
+        <button class="view-btn" id="btn-grid" onclick="setView('grid')" title="Grid view">⊞</button>
+      </div>
+    </div>
     <div id="rest-list-inner" style="overflow-y:auto;flex:1"></div>
   </div>
   <div class="rest-detail" id="rest-detail">
@@ -310,7 +344,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <div class="ileg"><div class="il-icon">&#x1F697;</div><div class="il-body"><div class="il-from">CPH Airport &rarr; Villa Copenhagen</div><div class="il-title">Uber (recommended with luggage)</div><div class="il-chips"><div class="il-chip"><b>~25&ndash;30 min</b></div><div class="il-chip"><b>~14 km</b></div><div class="il-chip"><b>~DKK 280&ndash;340</b></div></div><div class="il-note">Alt: Metro M2 to Vesterbro area + short walk</div></div></div>
       <div class="ileg"><div class="il-icon">&#x1F3E8;</div><div class="il-body"><div class="il-from">Tietgensgade 39, Vesterbro</div><div class="il-title">Villa Copenhagen &mdash; Check-In</div><div class="il-desc">Standard King &middot; Early check-in from 1pm (paid DKK 300) &middot; Heated outdoor rooftop pool &middot; Fitness center &middot; Note: &ldquo;Celebrating a very delayed honeymoon (9/23/23)&rdquo;</div><div class="il-chips"><div class="il-chip">Check-in <b>from 1pm Jul 15</b></div><div class="il-chip">Check-out <b>Fri Jul 17</b></div><div class="il-chip"><b>DKK 7,350</b> total</div></div><div class="il-conf">&#x2713; Conf: DK035S0416455</div><div class="il-warn">Cancel free before <b>4pm Jul 14</b> (day prior to arrival)</div></div></div>
       <div class="ileg"><div class="il-icon">&#x1F697;</div><div class="il-body"><div class="il-from">Villa Copenhagen &rarr; Restaurant Koan</div><div class="il-title">Uber to Langeliniekaj 5</div><div class="il-chips"><div class="il-chip"><b>~12 min</b></div><div class="il-chip"><b>~4.5 km</b></div><div class="il-chip"><b>~DKK 100&ndash;130</b></div></div></div></div>
-      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Langeliniekaj 5 &middot; 6:00 PM</div><div class="il-title">Restaurant Koan &mdash; Tasting Menu</div><div class="il-desc">Korean-Nordic &middot; ~15 courses &middot; ~4 hrs &middot; &ldquo;Celebrating delayed honeymoon (9/23/23)&rdquo;</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip">Deposit <b>DKK 5,040</b> paid</div><div class="il-chip">Cancel <b>48h before</b></div></div><div class="il-conf">&#x2713; Reservation confirmed</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Langeliniekaj 5 &middot; 6:00 PM</div><div class="il-title">Restaurant Koan &mdash; Tasting Menu</div><div class="il-desc">Korean-Nordic &middot; ~15 courses &middot; ~4 hrs &middot; &ldquo;Celebrating delayed honeymoon (9/23/23)&rdquo;</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip">Deposit <b>DKK 5,040</b> paid</div><div class="il-chip">Cancel <b>48h before</b></div></div><div class="il-conf">&#x2713; Reservation confirmed</div><div class="il-links"><a class="il-link" href="https://koan.dk" target="_blank">🌐 koan.dk</a><a class="il-link" href="https://koan.dk/menu" target="_blank">📋 Menu</a></div></div></div>
     </div>
   </div>
   <div class="iday" id="iday-jul16" style="display:none">
@@ -318,7 +352,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
     <div class="ilegs">
       <div class="ileg"><div class="il-icon">&#x1F6B2;</div><div class="il-body"><div class="il-from">From Villa Copenhagen &middot; Vesterbro</div><div class="il-title">Exploring Copenhagen</div><div class="il-chips"><div class="il-chip">&rarr; Nyhavn: <b>20 min bike</b></div><div class="il-chip">&rarr; La Banchina: <b>25 min bike</b> (sunny day lunch)</div><div class="il-chip">&rarr; Norrebro: <b>20 min bike</b> for dinner</div></div><div class="il-note">Suggested: La Banchina for lunch (swim + natural wine on the dock), then bike to Norrebro for dinner</div></div></div>
       <div class="ileg"><div class="il-icon">&#x1F6B2;</div><div class="il-body"><div class="il-from">Villa Copenhagen &rarr; BAEST</div><div class="il-title">Bike or Uber to Norrebro</div><div class="il-chips"><div class="il-chip">Bike <b>~20 min</b></div><div class="il-chip">Uber <b>~8 min &middot; ~DKK 90&ndash;120</b></div></div></div></div>
-      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Guldbergsgade 29, Norrebro &middot; 5:30 PM</div><div class="il-title">BAEST &mdash; Dinner</div><div class="il-desc">Organic wood-fired pizza &middot; House mozzarella made fresh daily &middot; Charcuterie &middot; Natural wine</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div></div><div class="il-conf">&#x2713; Reservation confirmed</div><div class="il-note">After dinner: nightcap at Bar Moro or Pompette &mdash; both a short walk in Norrebro</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Guldbergsgade 29, Norrebro &middot; 5:30 PM</div><div class="il-title">BAEST &mdash; Dinner</div><div class="il-desc">Organic wood-fired pizza &middot; House mozzarella made fresh daily &middot; Charcuterie &middot; Natural wine</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div></div><div class="il-conf">&#x2713; Reservation confirmed</div><div class="il-links"><a class="il-link" href="https://baest.dk" target="_blank">🌐 baest.dk</a><a class="il-link" href="https://baest.dk/menu" target="_blank">📋 Menu</a></div><div class="il-note">After dinner: nightcap at Bar Moro or Pompette &mdash; both a short walk in Norrebro</div></div></div>
     </div>
   </div>
   <div class="iday" id="iday-jul17" style="display:none">
@@ -337,7 +371,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <div class="ileg"><div class="il-icon">&#x1F6B6;</div><div class="il-body"><div class="il-from">Clarion Hotel Malm&ouml; Live</div><div class="il-title">Explore Malm&ouml;</div><div class="il-desc">Stortorget (main square) &middot; Malm&ouml;hus Castle &middot; Lilla Torg &middot; Western Harbour &amp; the Turning Torso</div><div class="il-chips"><div class="il-chip">All walkable from hotel</div><div class="il-chip">~10&ndash;20 min on foot</div></div><div class="il-note">Compact city &mdash; most major sights within a 2 km radius of the hotel</div></div></div>
       <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Storgatan 41B, Malm&ouml; &middot; Lunch</div><div class="il-title">Marvin &mdash; Lunch</div><div class="il-desc">Relaxed neighbourhood lunch spot &middot; Seasonal menu, fresh ingredients, popular with locals</div><div class="il-chips"><div class="il-chip">Sat open <b>11:30am &ndash; 9:30pm</b></div><div class="il-chip">Book online by <b>8am Sat</b></div><div class="il-chip">Or call <b>076-301 25 49</b></div></div><div class="il-warn">&#x26A0; Online bookings close at 8am Saturdays &mdash; call if booking same-day</div></div></div>
       <div class="ileg"><div class="il-icon">&#x1F6B6;</div><div class="il-body"><div class="il-from">Storgatan 41B &rarr; Storgatan 35</div><div class="il-title">Walk to Bullen &mdash; 2 min</div><div class="il-chips"><div class="il-chip"><b>~100 m</b></div><div class="il-chip">Same street</div></div><div class="il-note">Marvin and Bullen are literally 2 doors apart on Storgatan</div></div></div>
-      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Storgatan 35, Malm&ouml; &middot; 5:30 PM</div><div class="il-title">Bullen &mdash; Dinner</div><div class="il-desc">Malm&ouml; institution &middot; Classic Swedish a la carte &middot; Entrecote with b&eacute;arnaise &middot; Toast Skagen with bleak roe &middot; Cozy, unpretentious</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div><div class="il-chip">Kitchen until <b>10:30pm</b></div></div><div class="il-conf">&#x2713; Dinner reservation confirmed</div><div class="il-note">Toast Skagen to start &rarr; entrecote or pepper steak &rarr; cr&egrave;me br&ucirc;l&eacute;e to finish</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Storgatan 35, Malm&ouml; &middot; 5:30 PM</div><div class="il-title">Bullen &mdash; Dinner</div><div class="il-desc">Malm&ouml; institution &middot; Classic Swedish a la carte &middot; Entrecote with b&eacute;arnaise &middot; Toast Skagen with bleak roe &middot; Cozy, unpretentious</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div><div class="il-chip">Kitchen until <b>10:30pm</b></div></div><div class="il-conf">&#x2713; Dinner reservation confirmed</div><div class="il-links"><a class="il-link" href="https://restaurangbullen.se" target="_blank">🌐 restaurangbullen.se</a><a class="il-link" href="https://restaurangbullen.se/meny" target="_blank">📋 Menu</a></div><div class="il-note">Toast Skagen to start &rarr; entrecote or pepper steak &rarr; cr&egrave;me br&ucirc;l&eacute;e to finish</div></div></div>
     </div>
   </div>
   <div class="iday" id="iday-jul19" style="display:none">
@@ -351,7 +385,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
     <div class="iday-hdr"><div class="iday-pill" style="background:#4a9eff">Mon&ndash;Tue Jul 20&ndash;21</div><div class="iday-title">Fiskebar Dinner &middot; Final Day &middot; Departure</div></div>
     <div class="ilegs">
       <div class="ileg"><div class="il-icon">&#x1F697;</div><div class="il-body"><div class="il-from">25hours Hotel &rarr; Flaesketorvet 100, Vesterbro</div><div class="il-title">Uber or Bike to Kodbyens Fiskebar</div><div class="il-chips"><div class="il-chip">Uber <b>~10 min &middot; ~DKK 100&ndash;130</b></div><div class="il-chip">Bike <b>~20 min</b></div></div></div></div>
-      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Flaesketorvet 100, Vesterbro &middot; 5:30 PM &middot; Mon Jul 20</div><div class="il-title">Kodbyens Fiskebar &mdash; Dinner</div><div class="il-desc">Michelin Bib Gourmand &middot; Smoked fish &amp; chips &middot; 6-kind oyster selection &middot; Industrial-chic terrace in the Meatpacking District &middot; Perfect last dinner in Copenhagen</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div><div class="il-chip">Cancel <b>4hrs before</b></div></div><div class="il-conf">&#x2713; Reservation confirmed &mdash; Mon Jul 20</div></div></div>
+      <div class="ileg"><div class="il-icon">&#x1F37D;&#xFE0F;</div><div class="il-body"><div class="il-from">Flaesketorvet 100, Vesterbro &middot; 5:30 PM &middot; Mon Jul 20</div><div class="il-title">Kodbyens Fiskebar &mdash; Dinner</div><div class="il-desc">Michelin Bib Gourmand &middot; Smoked fish &amp; chips &middot; 6-kind oyster selection &middot; Industrial-chic terrace in the Meatpacking District &middot; Perfect last dinner in Copenhagen</div><div class="il-chips"><div class="il-chip">Table for <b>2</b></div><div class="il-chip"><b>5:30 PM</b></div><div class="il-chip">Cancel <b>4hrs before</b></div></div><div class="il-conf">&#x2713; Reservation confirmed &mdash; Mon Jul 20</div><div class="il-links"><a class="il-link" href="https://fiskebar.dk" target="_blank">🌐 fiskebar.dk</a><a class="il-link" href="https://fiskebar.dk/menu" target="_blank">📋 Menu</a></div></div></div>
       <div class="ileg"><div class="il-icon">&#x1F687;</div><div class="il-body"><div class="il-from">25hours &rarr; CPH Airport</div><div class="il-title">Metro M2 from N&oslash;rreport (~3 min walk)</div><div class="il-chips"><div class="il-chip"><b>~24 min</b></div><div class="il-chip"><b>DKK 36</b></div><div class="il-chip">Every <b>4&ndash;6 min</b></div></div><div class="il-note">Depart by 6:30am &middot; Alt: Uber <b>~25 min &middot; ~DKK 280&ndash;340</b></div></div></div>
       <div class="ileg"><div class="il-icon">&#x2708;&#xFE0F;</div><div class="il-body"><div class="il-from">CPH Terminal 2 &rarr; JFK Terminal 4</div><div class="il-title">DL219 &mdash; Nonstop</div><div class="il-desc">Boeing 767-300 &middot; Seats 30A &amp; 30B &middot; Delta Comfort</div><div class="il-chips"><div class="il-chip">Departs <b>9:00 AM</b></div><div class="il-chip">Arrives <b>11:40 AM</b></div><div class="il-chip"><b>8h 40m</b></div><div class="il-chip">Conf: <b>GWZ67B</b></div></div><div class="il-conf">&#x2713; Confirmed</div></div></div>
     </div>
@@ -521,7 +555,11 @@ const RESTAURANTS=[
 
 const TC={confirmed:'#34d399',dining:'#fbbf24',casual:'#86efac',bar:'#f87171'};
 const TL={confirmed:'Confirmed Dining',dining:'Restaurant',casual:'Casual',bar:'Bar & Wine'};
-let assigningId=null,mapInst=null,mapMarkers={},mapLayers={},rFilter='all',rMealFilter='all';
+let assigningId=null,mapInst=null,mapMarkers={},mapLayers={},rFilter='all',rMealFilter='all',rHoodFilter='all',rView='list';
+const HOOD_GROUPS={
+  'Waterfront':['Waterfront','Christianshavn','Refshaleøen'],
+  'Malmö':['Malmö','Malmö (Västra Hamnen)']
+};
 const mealPlan={'jul15-dinner':'koan','jul16-dinner':'baest','jul20-dinner':'fiskebar','jul18-lunch':'marvin','jul18-dinner':'bullen'};
 
 window.onload=function(){buildSidebar();buildRestList();buildPlanner();initMap();initCalendar();};
@@ -533,14 +571,34 @@ function selectCalDay(key){
   var id=document.getElementById('iday-'+key);if(id)id.style.display='block';
 }
 
+function extractTime(text){
+  var m=text.match(/(\d{1,2}:\d{2})\s*([AaPp][Mm])/);
+  if(!m)return null;
+  return m[1]+' '+m[2].toUpperCase();
+}
+
 function initCalendar(){
   selectCalDay('jul15');
   document.querySelectorAll('.ileg').forEach(function(leg){
+    var timeStr=null;
+    // 1. Check il-from
+    var fromEl=leg.querySelector('.il-from');
+    if(fromEl)timeStr=extractTime(fromEl.textContent);
+    // 2. Check chips — prefer "Departs" chip first
+    if(!timeStr){
+      var chips=leg.querySelectorAll('.il-chip');
+      chips.forEach(function(c){if(!timeStr&&/depart/i.test(c.textContent))timeStr=extractTime(c.textContent);});
+      if(!timeStr)chips.forEach(function(c){if(!timeStr)timeStr=extractTime(c.textContent);});
+    }
+    // 3. Check il-note as last resort
+    if(!timeStr){var noteEl=leg.querySelector('.il-note');if(noteEl)timeStr=extractTime(noteEl.textContent);}
+    // Build right block
+    var right=document.createElement('div');right.className='il-right';
+    if(timeStr){var t=document.createElement('div');t.className='il-time';t.textContent=timeStr;right.appendChild(t);}
     var chev=document.createElement('span');chev.className='il-chevron';chev.textContent='▾';
-    leg.appendChild(chev);
-    leg.addEventListener('click',function(e){
-      leg.classList.toggle('expanded');
-    });
+    right.appendChild(chev);
+    leg.appendChild(right);
+    leg.addEventListener('click',function(e){leg.classList.toggle('expanded');});
   });
 }
 
@@ -709,21 +767,34 @@ function closeOverlay(){document.getElementById('map-overlay').classList.remove(
 
 function buildRestList(){
   var el=document.getElementById('rest-list-inner');el.innerHTML='';
+  // Apply grid/list class
+  if(rView==='grid')el.classList.add('grid-mode');else el.classList.remove('grid-mode');
   var list=RESTAURANTS.filter(function(r){
     var typeMatch=rFilter==='all'||r.type===rFilter;
     var mealMatch=rMealFilter==='all'||(r.meals&&r.meals.indexOf(rMealFilter)!==-1);
-    return typeMatch&&mealMatch;
+    var hood=NBHD[r.id]||'';
+    var hoodMatch=rHoodFilter==='all'||(HOOD_GROUPS[rHoodFilter]?HOOD_GROUPS[rHoodFilter].indexOf(hood)!==-1:hood===rHoodFilter);
+    return typeMatch&&mealMatch&&hoodMatch;
   });
+  var countEl=document.getElementById('rest-list-count');
+  if(countEl)countEl.textContent=list.length+' restaurant'+(list.length===1?'':'s');
   list.forEach(function(r){
     var color=TC[r.type],dish=r.featured[0]?r.featured[0].name:'';
     var div=document.createElement('div');div.className='rc';div.id='rc-'+r.id;
-    div.innerHTML='<div class="rc-top"><div class="rc-dot" style="background:'+color+'"></div><div class="rc-name">'+r.name+'</div><div class="rc-badge '+(r.type==='confirmed'?'tag-c':'tag-s')+'">'+(r.type==='confirmed'?'Booked':'Shortlist')+'</div></div><div class="rc-sub">'+r.cuisine+' · '+r.loc+'</div>'+(dish?'<div class="rc-dish">Featured: '+dish+'</div>':'');
+    div.innerHTML='<div class="rc-top"><div class="rc-dot" style="background:'+color+'"></div><div class="rc-name">'+r.name+'</div><div class="rc-badge '+(r.type==='confirmed'?'tag-c':'tag-s')+'">'+(r.type==='confirmed'?'Booked':'Shortlist')+'</div></div><div class="rc-sub">'+r.cuisine+' · '+(NBHD[r.id]||r.loc)+'</div>'+(dish&&rView==='list'?'<div class="rc-dish">Featured: '+dish+'</div>':'');
     div.onclick=function(){restCardClick(r.id);};el.appendChild(div);
   });
 }
 
 function filterRest(t,btn){rFilter=t;document.querySelectorAll('.fchip[data-t]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
 function filterMeal(m,btn){rMealFilter=m;document.querySelectorAll('.fchip[data-m]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
+function filterHood(h,btn){rHoodFilter=h;document.querySelectorAll('.fchip[data-h]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
+function setView(v){
+  rView=v;
+  document.getElementById('btn-list').classList.toggle('on',v==='list');
+  document.getElementById('btn-grid').classList.toggle('on',v==='grid');
+  buildRestList();
+}
 
 function restCardClick(id){
   document.querySelectorAll('.rc').forEach(function(c){c.classList.remove('active');});

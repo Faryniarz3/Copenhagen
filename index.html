@@ -157,6 +157,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
 .mt-btn{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:4px 7px;border-radius:var(--rsm);border:1px solid transparent;background:transparent;color:var(--text3);font-family:var(--font-b);font-size:10px;cursor:pointer;margin-bottom:2px;transition:all .15s}
 .mt-btn:last-child{margin-bottom:0}.mt-btn.on{background:var(--bg4);color:var(--text);border-color:var(--border2)}
 .mt-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.mt-divider{height:1px;background:var(--border);margin:8px 0}
+.mc-btn{display:block;width:100%;text-align:left;padding:3px 7px;border-radius:var(--rsm);border:1px solid transparent;background:transparent;color:var(--text3);font-family:var(--font-b);font-size:10px;cursor:pointer;margin-bottom:2px;transition:all .15s}
+.mc-btn.on{background:var(--bg4);color:var(--accent);border-color:var(--accent);font-weight:600}
+.mc-btn:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -216,6 +220,15 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
     </div>
     <div id="sb-body-drinks" style="display:none"></div>
   </div>
+  <!-- Dessert -->
+  <div class="sb-sec">
+    <div class="sb-sec-hdr" data-key="dessert" onclick="toggleSbSection('dessert')">
+      <span class="sb-sec-icon">🍦</span><span class="sb-sec-title">Dessert</span>
+      <span class="sb-sec-ct" id="sb-ct-dessert"></span>
+      <span class="sb-chevron" id="sb-chev-dessert">▸</span>
+    </div>
+    <div id="sb-body-dessert" style="display:none"></div>
+  </div>
   <div class="assign-hint" id="assign-hint">Go to Meal Planner and click a slot to assign</div>
 </div>
 <div class="main">
@@ -239,6 +252,19 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
     <button class="mt-btn on" data-layer="dining" onclick="toggleLayer('dining',this)"><span class="mt-dot" style="background:#fbbf24"></span>Dining</button>
     <button class="mt-btn on" data-layer="casual" onclick="toggleLayer('casual',this)"><span class="mt-dot" style="background:#86efac"></span>Casual</button>
     <button class="mt-btn on" data-layer="bar" onclick="toggleLayer('bar',this)"><span class="mt-dot" style="background:#f87171"></span>Bar/Wine</button>
+    <div class="mt-divider"></div>
+    <div class="mt-lbl">Cuisine</div>
+    <button class="mc-btn on" data-c="all" onclick="filterCuisine('all')">All</button>
+    <button class="mc-btn" data-c="Nordic" onclick="filterCuisine('Nordic')">Nordic</button>
+    <button class="mc-btn" data-c="Italian" onclick="filterCuisine('Italian')">Italian</button>
+    <button class="mc-btn" data-c="Seafood" onclick="filterCuisine('Seafood')">Seafood</button>
+    <button class="mc-btn" data-c="Asian" onclick="filterCuisine('Asian')">Asian</button>
+    <button class="mc-btn" data-c="Wine & Bars" onclick="filterCuisine('Wine & Bars')">Wine & Bars</button>
+    <button class="mc-btn" data-c="Bistro" onclick="filterCuisine('Bistro')">Bistro</button>
+    <button class="mc-btn" data-c="Global" onclick="filterCuisine('Global')">Global</button>
+    <button class="mc-btn" data-c="Brunch & Café" onclick="filterCuisine('Brunch & Café')">Brunch & Café</button>
+    <button class="mc-btn" data-c="Burgers" onclick="filterCuisine('Burgers')">Burgers</button>
+    <button class="mc-btn" data-c="Dessert" onclick="filterCuisine('Dessert')">🍦 Dessert</button>
   </div>
   <div class="map-overlay" id="map-overlay">
     <button class="mo-close" onclick="closeOverlay()">&#x2715;</button>
@@ -261,6 +287,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <button class="fchip" data-m="lunch" onclick="filterMeal('lunch',this)">&#x1F31E; Lunch</button>
       <button class="fchip" data-m="dinner" onclick="filterMeal('dinner',this)">&#x1F37D; Dinner</button>
       <button class="fchip" data-m="drinks" onclick="filterMeal('drinks',this)">&#x1F377; Drinks</button>
+      <button class="fchip" data-m="dessert" onclick="filterMeal('dessert',this)">&#x1F366; Dessert</button>
     </div>
     <div class="rest-filters" style="padding-top:5px;border-top:none">
       <button class="fchip on" data-h="all" onclick="filterHood('all',this)">All Areas</button>
@@ -270,6 +297,19 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--f
       <button class="fchip" data-h="Waterfront" onclick="filterHood('Waterfront',this)">Waterfront</button>
       <button class="fchip" data-h="Østerbro" onclick="filterHood('Østerbro',this)">Østerbro</button>
       <button class="fchip" data-h="Malmö" onclick="filterHood('Malmö',this)">🇸🇪 Malmö</button>
+    </div>
+    <div class="rest-filters" style="padding-top:5px;border-top:none">
+      <button class="fchip on" data-c="all" onclick="filterCuisine('all')">All Cuisines</button>
+      <button class="fchip" data-c="Nordic" onclick="filterCuisine('Nordic')">Nordic</button>
+      <button class="fchip" data-c="Italian" onclick="filterCuisine('Italian')">Italian</button>
+      <button class="fchip" data-c="Seafood" onclick="filterCuisine('Seafood')">Seafood</button>
+      <button class="fchip" data-c="Asian" onclick="filterCuisine('Asian')">Asian</button>
+      <button class="fchip" data-c="Wine & Bars" onclick="filterCuisine('Wine & Bars')">Wine & Bars</button>
+      <button class="fchip" data-c="Bistro" onclick="filterCuisine('Bistro')">Bistro</button>
+      <button class="fchip" data-c="Global" onclick="filterCuisine('Global')">Global</button>
+      <button class="fchip" data-c="Brunch & Café" onclick="filterCuisine('Brunch & Café')">Brunch & Café</button>
+      <button class="fchip" data-c="Burgers" onclick="filterCuisine('Burgers')">Burgers</button>
+      <button class="fchip" data-c="Dessert" onclick="filterCuisine('Dessert')">🍦 Dessert</button>
     </div>
     <div class="rest-list-hdr">
       <span class="rest-list-count" id="rest-list-count">40 restaurants</span>
@@ -550,16 +590,46 @@ const RESTAURANTS=[
    vibe:'Waterfront North Indian restaurant on Malmö\'s stunning Western Harbour. Halal Punjabi food made entirely from scratch — bold, deeply spiced, generous. The dining room looks out over the Öresund strait with water on three sides. The combination of ocean views and proper Punjabi cooking makes this one of the most memorable meals you can have in Malmö.',
    featured:[{name:'Ambersari Bhuna Lamb',desc:'The most consistently praised dish — slow-cooked lamb with deep Punjabi spicing. Reviewers call it the best thing they\'ve eaten in Malmö. Non-negotiable.'},{name:'Chicken Biryani',desc:'Aromatic, layered, properly made. Uses whole spices and long-grain rice. One of the most ordered dishes.'},{name:'Peshawari Naan',desc:'Stuffed with almonds and coconut. Pillowy, slightly sweet, pairs with everything. Order multiple.'}],
    mustorder:'Ambersari bhuna lamb is non-negotiable. Add the chicken biryani and at least two Peshawari naans. Share 3-4 dishes between two.',
-   notes:'Halal certified. Stunning water views over the Öresund — short walk from Turning Torso and Western Harbour esplanade. Perfect for a scenic Malmö lunch or dinner. Second location at Möllevångstorget 6B for a more neighbourhood feel.'}
+   notes:'Halal certified. Stunning water views over the Öresund — short walk from Turning Torso and Western Harbour esplanade. Perfect for a scenic Malmö lunch or dinner. Second location at Möllevångstorget 6B for a more neighbourhood feel.'},
+  {id:'aurora',type:'casual',name:'Aurora Ismejeri',meals:['dessert'],cuisine:'Artisan Ice Cream',loc:'Flaskehalsen 11, Carlsberg Byen',price:'1-star',lat:55.6650,lng:12.5358,
+   url:'https://aurora-ismejeri.dk',
+   vibe:'From the team behind Københavns Bageri. The only ice cream shop in Denmark using a rare Effe ice cream maker — primitive techniques meet a modern approach. Opened spring 2024. Everything made from scratch using ingredients from small producers. Simple-seeming flavors with profoundly deep texture and taste.',
+   featured:[{name:'Seabuckthorn Sorbet',desc:'Tart, vibrant, and uniquely Nordic — the standout seasonal sorbet. One of the most talked-about flavors.'},{name:'Milk Ice Cream with Olive Oil',desc:'Deceptively simple — Søtofte milk ice cream finished with a drizzle of olive oil. The flavor is profound.'},{name:'Tonka Bean Waffle Cone',desc:'Housemade, warm, fragrant. Non-negotiable — never take a cup if a cone is available.'}],
+   mustorder:'Ask staff for 2–3 scoops in the tonka bean waffle cone. Seabuckthorn sorbet if available. Pistachio (slightly salty) and stracciatella with dark chocolate shards are consistent crowd favourites.',
+   notes:'Open daily 13:00–21:00 (summer). 3 locations during your trip: Carlsberg Byen (Flaskehalsen 11) · Papirøen 83 near Christianshavn · Magasin pop-up at Kongens Nytorv 13 (12:00–19:00). Carlsberg is nearest to Villa Copenhagen (~15 min walk). Instagram: @aurora_ismejeri'},
+  {id:'torvehallerne',type:'casual',name:'Torvehallerne',meals:['breakfast','lunch'],cuisine:'Food Market',loc:'Frederiksborggade 21, near Nørreport',price:'1-star',lat:55.6837,lng:12.5698,
+   url:'https://torvehallernekbh.dk',
+   vibe:'Copenhagen\'s best food market — two glass-and-steel halls housing 60+ stalls. Opened 2011 as a modern revival of the city\'s centuries-old marketplace tradition. A favorite of locals and chefs alike. Free entry. Lively outdoor area between the halls with seasonal vendors. 5 min walk from Nørreport metro. Come hungry, bring cash as backup — some stalls are card-only.',
+   featured:[{name:'Duck Confit Sandwich — Ma Poule',desc:'Duck confit, Dijon mustard, pickled greens on a crusty baguette. Widely called the best sandwich in Copenhagen. Non-negotiable.'},{name:'Tacos — Hija de Sanchez',desc:'Founded by Rosio Sanchez, ex-head pastry chef at Noma. Corn tortillas made fresh daily. The al pastor and carnitas are the standouts. Queue expected at lunch.'},{name:'Smørrebrød — Hallernes Smørrebrød',desc:'Classic open-faced rye bread with rotating seasonal toppings. Pickled herring, shrimp, roast beef. The most approachable smørrebrød in the city.'},{name:'Coffee — Coffee Collective',desc:'One of Scandinavia\'s most respected specialty coffee roasters. The filter coffee is the order — clean, nuanced, exceptional.'}],
+   mustorder:'Duck confit sandwich from Ma Poule first. Tacos from Hija de Sanchez. A coffee from Coffee Collective to wash it down. Budget 30–40 min minimum — you will want to graze every stall.',
+   notes:'Open Mon–Fri 10:00–19:00, Sat–Sun 10:00–18:00. Free entry. Best visited weekday mornings or after 3pm to avoid peak weekend crowds. GRØD (Nordic porridge) stall is worth trying if you arrive for breakfast. 5 min walk from Nørreport station (lines M1/M2 and metro from Airport).'}
 ];
 
 const TC={confirmed:'#34d399',dining:'#fbbf24',casual:'#86efac',bar:'#f87171'};
 const TL={confirmed:'Confirmed Dining',dining:'Restaurant',casual:'Casual',bar:'Bar & Wine'};
-let assigningId=null,mapInst=null,mapMarkers={},mapLayers={},rFilter='all',rMealFilter='all',rHoodFilter='all',rView='list';
+let assigningId=null,mapInst=null,mapMarkers={},mapLayers={},rFilter='all',rMealFilter='all',rHoodFilter='all',rCuisineFilter='all',rView='list';
 const HOOD_GROUPS={
   'Waterfront':['Waterfront','Christianshavn','Refshaleøen'],
   'Malmö':['Malmö','Malmö (Västra Hamnen)']
 };
+const CUISINE_GRP={
+  'Korean-Nordic':'Nordic','Modern Danish':'Nordic','Traditional Smørrebrød':'Nordic',
+  'Modern Nordic':'Nordic','Modern Smorrebrod':'Nordic','Swedish Classic / A la Carte':'Nordic',
+  'Roman Italian':'Italian','Classic Italian':'Italian','Organic Italian Pizza':'Italian',
+  'Traditional Italian Pasta':'Italian','Sourdough Pizza':'Italian','Italian-Japanese Fusion':'Italian',
+  'Seafood / Natural Wine':'Seafood','Seafood':'Seafood',
+  'Natural Wine Bar':'Wine & Bars','Sommelier Wine Bar':'Wine & Bars','Wine Bar':'Wine & Bars',
+  'Wine Bar + Osteria':'Wine & Bars','All-Day Bar + Food':'Wine & Bars',
+  'Japanese Ramen':'Asian','Hong Kong Street Food':'Asian','North Indian / Halal Punjabi':'Asian',
+  'Mexican Taqueria':'Global','Street Food Market':'Global','Rotisserie Chicken':'Global','Eclectic Global':'Global',
+  'Smash Burgers':'Burgers','Elevated Burgers':'Burgers',
+  'Cafe / Brunch':'Brunch & Café','Breakfast / Brunch':'Brunch & Café','Build-Your-Own Brunch':'Brunch & Café',
+  'Bakery / Breakfast':'Brunch & Café','Breakfast / Brunch / Smorrebrod':'Brunch & Café',
+  'Modern European':'Bistro','Modern European Bistronomy':'Bistro','Modern Bistro':'Bistro','Modern Cafe / Lunch':'Bistro',
+  'Artisan Ice Cream':'Dessert',
+  'Food Market':'Global'
+};
+function getCuisineGroup(c){return CUISINE_GRP[c]||'Other';}
 const mealPlan={'jul15-dinner':'koan','jul16-dinner':'baest','jul20-dinner':'fiskebar','jul18-lunch':'marvin','jul18-dinner':'bullen'};
 
 window.onload=function(){buildSidebar();buildRestList();buildPlanner();initMap();initCalendar();};
@@ -620,14 +690,17 @@ const NBHD={
   madogkaffe:'Vesterbro',o12:'Østerbro',junobakery:'Østerbro',fiskebar:'Vesterbro',
   theo:'City Center',laneta:'Nørrebro',host:'City Center',mother:'Vesterbro',
   aamanns:'Østerbro',marvben:'City Center',frank:'City Center',hartbageri:'Vesterbro',
-  marvin:'Malmö',bullen:'Malmö',lu:'Malmö',kontrast:'Malmö (Västra Hamnen)'
+  marvin:'Malmö',bullen:'Malmö',lu:'Malmö',kontrast:'Malmö (Västra Hamnen)',
+  aurora:'Vesterbro',
+  torvehallerne:'City Center'
 };
 
 const MEAL_SECS=[
   {key:'breakfast',icon:'☕'},
   {key:'lunch',icon:'☀️'},
   {key:'dinner',icon:'🍽'},
-  {key:'drinks',icon:'🍷'}
+  {key:'drinks',icon:'🍷'},
+  {key:'dessert',icon:'🍦'}
 ];
 
 function buildSidebar(){
@@ -740,6 +813,7 @@ function toggleLayer(name,btn){
   if(!mapLayers[name])return;
   if(mapInst.hasLayer(mapLayers[name])){mapInst.removeLayer(mapLayers[name]);btn.classList.remove('on');}
   else{mapInst.addLayer(mapLayers[name]);btn.classList.add('on');}
+  updateMapCuisine();
 }
 
 function highlightMarker(id){
@@ -774,7 +848,8 @@ function buildRestList(){
     var mealMatch=rMealFilter==='all'||(r.meals&&r.meals.indexOf(rMealFilter)!==-1);
     var hood=NBHD[r.id]||'';
     var hoodMatch=rHoodFilter==='all'||(HOOD_GROUPS[rHoodFilter]?HOOD_GROUPS[rHoodFilter].indexOf(hood)!==-1:hood===rHoodFilter);
-    return typeMatch&&mealMatch&&hoodMatch;
+    var cuisineMatch=rCuisineFilter==='all'||getCuisineGroup(r.cuisine)===rCuisineFilter;
+    return typeMatch&&mealMatch&&hoodMatch&&cuisineMatch;
   });
   var countEl=document.getElementById('rest-list-count');
   if(countEl)countEl.textContent=list.length+' restaurant'+(list.length===1?'':'s');
@@ -789,6 +864,25 @@ function buildRestList(){
 function filterRest(t,btn){rFilter=t;document.querySelectorAll('.fchip[data-t]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
 function filterMeal(m,btn){rMealFilter=m;document.querySelectorAll('.fchip[data-m]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
 function filterHood(h,btn){rHoodFilter=h;document.querySelectorAll('.fchip[data-h]').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');buildRestList();}
+function filterCuisine(c){
+  rCuisineFilter=c;
+  // sync all cuisine chips (both restaurant tab and map toolbar)
+  document.querySelectorAll('.fchip[data-c],.mc-btn[data-c]').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-c')===c);
+  });
+  buildRestList();
+  updateMapCuisine();
+}
+function updateMapCuisine(){
+  if(!mapInst)return;
+  RESTAURANTS.forEach(function(r){
+    var e=mapMarkers[r.id];if(!e)return;
+    var layerOn=mapInst.hasLayer(mapLayers[r.type]);
+    var cuisineMatch=rCuisineFilter==='all'||getCuisineGroup(r.cuisine)===rCuisineFilter;
+    if(layerOn&&cuisineMatch){e.marker.addTo(mapLayers[r.type]);}
+    else{e.marker.remove();}
+  });
+}
 function setView(v){
   rView=v;
   document.getElementById('btn-list').classList.toggle('on',v==='list');
